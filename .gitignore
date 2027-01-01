@@ -16,6 +16,23 @@ informe.json
 informe-*.json
 reports/
 
+# Proyecto anfitrion Unity (host/)
+host/Library/
+host/Temp/
+host/Logs/
+host/UserSettings/
+host/Builds/
+host/HybridCLRData/
+host/obj/
+host/act-debug.keystore
+host/act-debug.keystore.meta
+host/Assets/StreamingAssets/HotUpdate.dll.bytes
+host/Assets/StreamingAssets/HotUpdate.dll.bytes.meta
+host/Assets/HybridCLRGenerate/
+host/Assets/HybridCLRGenerate.meta
+host/Packages/com.code-philosophy.hybridclr/
+host/Packages/com.code-philosophy.hybridclr.meta
+
 # Editores / IDE
 .vs/
 .vscode/

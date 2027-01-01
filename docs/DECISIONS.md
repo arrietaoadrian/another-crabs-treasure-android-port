@@ -28,10 +28,18 @@ Si se reutiliza código GPL de Ori BF Port, se hará con atribución y mantenien
 * El juego usa **Unity 2020.3.49f1 LTS** (confirmado en la copia de Epic `2.0.000.4.7`) con backend **Mono**
   (`Assembly-CSharp.dll`), así que su código es C# gestionado normal y se puede parchear a nivel de IL.
 * En Android, arm64 exige IL2CPP; las DLLs parcheadas del juego se cargarán con **HybridCLR** (intérprete IL
-  sobre IL2CPP), igual que en Ori BF Port. HybridCLR declara soporte para la serie 2020.3.x.
+  sobre IL2CPP), igual que en Ori BF Port. **Verificado en Fase 1:** HybridCLR **v8.15.0** es la última rama
+  que soporta Unity 2020.3.x; a partir de v9.0.0 se eliminó el soporte de 2019.4/2020.3/2021.3, así que el
+  host fija `com.code-philosophy.hybridclr` en `v8.15.0` (paquete MIT incrustado en `host/Packages`, no se
+  versiona en el repo; `tools/setup_host.ps1` lo descarga). Se instaló y generó correctamente en Unity
+  2020.3.49f1.
 * Decisión: usar **Unity 2020.3.49f1** como versión anfitriona para maximizar la compatibilidad de APIs y
   assets con el juego y evitar una migración completa de formato. Los parches serán sobre todo de integración
   (rutas, input, audio, servicios).
+* **Verificado en Fase 1:** toolchain Android arm64/IL2CPP funcional con Unity 2020.3.49f1 + Android Build
+  Support (OpenJDK 8, NDK r19, SDK build-tools 30.0.2, plataformas 29/30), licencia Unity Personal y HybridCLR
+  8.15.0; primer APK de spike compilado (Linear, GLES3/Vulkan, minSdk 26, targetSdk 30). Queda probarlo en
+  dispositivo.
 * **A validar en Fase 1:** toolchain Android de 2020.3.49f1 (módulo Android/IL2CPP, Gradle/NDK, targetSdk y
   páginas de 16 KB). Si bloquea en Android actual, plan B: host Unity 2022.3 LTS con conversión de assets.
 * Alternativa descartada de momento: Mono en Android (solo ARMv7 en versiones soportadas; los móviles modernos

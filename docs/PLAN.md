@@ -21,7 +21,9 @@ decisiones D3–D10 revisadas con datos reales.
 
 ## Fase 1 — Spikes de viabilidad
 
-- [ ] Validar toolchain Android arm64/IL2CPP de **Unity 2020.3.49f1** con HybridCLR (o decidir cambio de host, D3).
+- [x] Instalar toolchain Android arm64/IL2CPP de **Unity 2020.3.49f1** (Editor + Android Build Support +
+  licencia Personal + HybridCLR v8.15.0) y compilar `host/Builds/ACTHostSpike.apk`; **pendiente** probarlo en
+  el dispositivo (hot update `HotUpdate.dll.bytes`, páginas de 16 KB/targetSdk).
 - [ ] `Assembly-CSharp.dll` parcheado (Mono.Cecil) cargado con HybridCLR en el móvil; `Pretitle` (level0)
       con shim de EOS (init sin DLL nativa, ruta de guardado estable) y Analytics desactivado.
 - [ ] Spike de shaders (D10): traducir o sustituir un `AggroCrab/*` y un `Standard` y renderizar en el móvil.
