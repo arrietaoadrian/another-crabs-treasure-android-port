@@ -23,6 +23,18 @@ partículas legacy, reescritura de assets 5.3) no aplican directamente. Sí se r
 
 Si se reutiliza código GPL de Ori BF Port, se hará con atribución y manteniendo GPL-3.0-or-later.
 
+**Revisión del repo de Ori (Fase 1, 2027-01-01):** piezas reutilizables/adaptables:
+- `converter/HybridClrSpike` (`OriPortStart.cs`, `HclrBuild.cs`, `GameDllTest.cs`): patrón de carga HybridCLR con
+  metadatos AOT suplementarios (`RuntimeApi.LoadMetadataForAOTAssembly`), DLLs del juego como hot-update y
+  `externalHotUpdateAssembliyDirs`; `PlayerSettings.stripEngineCode=false`, `Minimal` (en 2020.3: `Low`).
+- `unity/Assets/OriPort/Platform` (boot, rutas, escenas desde `AssetBundle`, overlay/rendimiento, warmup de
+  shaders) y `ui-kits/launcher` + `ui-kits/touch-controls`: lanzador/táctil Java reutilizables.
+- `converter/Spike` + `converter/Phone`: estructura del convertidor (DXBC/GLSL/ETC2/audio/parches IL) como base a
+  adaptar; `docs/knowledge` (shaders, converter, rendering, input, audio) como guía.
+- No aplica tal cual: lifter DXBC/GLSL y shims de partículas de Unity 5.3 (ACT es Unity 2020.3, 3D, Built-in RP,
+  FMOD 2.2.26, Rewired). Estrategia de shaders de Ori: escribir un shader móvil propio con keywords y mapear
+  materiales en vez de traducir cada variante.
+
 ## D3: Motor anfitrión Unity 2020.3.49f1 + arm64 + IL2CPP + HybridCLR (actualizada tras inspección, 2027-01-01)
 
 * El juego usa **Unity 2020.3.49f1 LTS** (confirmado en la copia de Epic `2.0.000.4.7`) con backend **Mono**

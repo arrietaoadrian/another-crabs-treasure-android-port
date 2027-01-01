@@ -27,7 +27,8 @@ decisiones D3–D10 revisadas con datos reales.
   páginas de 16 KB en otro dispositivo.
 - [ ] `Assembly-CSharp.dll` parcheado (Mono.Cecil) cargado con HybridCLR en el móvil; `Pretitle` (level0)
       con shim de EOS (init sin DLL nativa, ruta de guardado estable) y Analytics desactivado.
-- [ ] Spike de shaders (D10): traducir o sustituir un `AggroCrab/*` y un `Standard` y renderizar en el móvil.
+- [x] Spike básico de shaders (D10): shader sustituto propio `AggroCrab/PropShaderSimple` sobre malla/textura del
+  juego renderizado en el móvil. **Pendiente:** cobertura de familias/estrategia de sustitución o traducción masiva.
 - [ ] Spike de Rewired (D6): `Platform_Fallback` en Android o shim de `ReInput`/`Player` + overlay táctil.
 - [x] Spike de audio (D5): primer sample FSB5/Vorbis (`Lobster_Swing_1`) reconstruido a Ogg con header Vorbis y
   reproducido en Android con `AudioSource` (48 kHz, estéreo). **Pendiente:** decodificador/eventos masivos y FMOD shim.

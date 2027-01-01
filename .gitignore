@@ -28,6 +28,8 @@ host/act-debug.keystore
 host/act-debug.keystore.meta
 host/Assets/StreamingAssets/HotUpdate.dll.bytes
 host/Assets/StreamingAssets/HotUpdate.dll.bytes.meta
+host/Assets/StreamingAssets/aot/
+host/Assets/StreamingAssets/aot.meta
 host/Assets/StreamingAssets/GameSpike/
 host/Assets/StreamingAssets/GameSpike.meta
 host/Assets/GameSpike/
