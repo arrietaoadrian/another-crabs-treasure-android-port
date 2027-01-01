@@ -137,18 +137,6 @@ public class SpikeBehaviour : MonoBehaviour
                 else
                 {
                     Debug.LogWarning("GameAsm AOT metadata " + name + " error=" + err);
-                    if (name == "netstandard")
-                    {
-                        try
-                        {
-                            Assembly.Load(meta);
-                            Debug.Log("GameAsm netstandard loaded as assembly");
-                        }
-                        catch (Exception ex)
-                        {
-                            Debug.LogWarning("GameAsm netstandard load error: " + ex.GetType().Name + ": " + ex.Message);
-                        }
-                    }
                 }
             }
         }
@@ -225,10 +213,24 @@ public class SpikeBehaviour : MonoBehaviour
             try { pretitle = asm.GetType("Pretitle"); } catch (Exception ex) { typeError += " Pretitle:" + ex.GetType().Name + ":" + ex.Message; }
             try { gm = asm.GetType("GameManager"); } catch (Exception ex) { typeError += " GameManager:" + ex.GetType().Name + ":" + ex.Message; }
             try { eos = asm.GetType("EOSProjectManager"); } catch (Exception ex) { typeError += " EOSProjectManager:" + ex.GetType().Name + ":" + ex.Message; }
+            string pretitleAdd = "";
+            if (pretitle != null)
+            {
+                try
+                {
+                    var go = new GameObject("PretitleRuntime");
+                    var comp = go.AddComponent(pretitle);
+                    pretitleAdd = " PretitleAdded=" + (comp != null);
+                }
+                catch (Exception ex)
+                {
+                    pretitleAdd = " PretitleAddErr=" + ex.GetType().Name + ":" + ex.Message;
+                }
+            }
             _gameAsmResult = "GameAsm OK: " + asm.GetName().Name
                 + " aot=" + aotLoaded + " deps=" + depsLoaded + "/skip" + depsSkipped + "/fail" + depsFailed
                 + " types? Pretitle=" + (pretitle != null) + " GameManager=" + (gm != null)
-                + " EOSProjectManager=" + (eos != null) + " bytes=" + bytes.Length + typeError;
+                + " EOSProjectManager=" + (eos != null) + " bytes=" + bytes.Length + typeError + pretitleAdd;
         }
         catch (Exception ex)
         {

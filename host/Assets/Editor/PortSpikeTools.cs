@@ -137,13 +137,6 @@ public static class PortSpikeTools
                 }
             }
         }
-        string netstandardRef = Path.Combine(EditorApplication.applicationContentsPath, "NetStandard", "ref", "2.0.0", "netstandard.dll");
-        if (File.Exists(netstandardRef))
-        {
-            File.Copy(netstandardRef, Path.Combine(aotDir, "netstandard.dll.bytes"), true);
-            aotNames.Add("netstandard");
-            Debug.Log("PortSpikeTools: AOT metadata including netstandard ref");
-        }
         File.WriteAllLines(Path.Combine(aotDir, "manifest.txt"), aotNames);
         Debug.Log("PortSpikeTools: AOT metadata files=" + aotNames.Count);
         AssetDatabase.Refresh();
