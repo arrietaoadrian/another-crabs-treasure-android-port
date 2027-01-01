@@ -3,6 +3,10 @@
 A fecha 2027-01-01. Todo lo marcado como **[verificar]** requiere el informe de `tools/inspect_game.py` o una
 copia del juego.
 
+> **Copia disponible:** de momento solo se ha inspeccionado la versión de **Nintendo Switch** (dos NSP:
+> base y actualización). Ver [`switch-nsp.md`](switch-nsp.md). Los datos de abajo (Mono, FMOD, Rewired...)
+> corresponden a la versión de **PC/Steam**, que es la necesaria para la ruta de port planificada.
+
 ## Ficha
 
 - **Nombre:** Another Crab's Treasure

@@ -15,6 +15,15 @@ python3 tools/inspect_game.py "/ruta/a/Another Crab's Treasure" --json informe.j
 El informe contiene nombres, tamaños y firmas; **no** copia archivos del juego. Revisa que no incluya rutas
 personales antes de publicarlo (el script no las incluye).
 
+Si lo que tienes es la versión de **Nintendo Switch** (archivos `.nsp`), puedes obtener solo sus metadatos con:
+
+```sh
+python3 tools/inspect_nsp.py "/ruta/carpeta con los NSP" --json informe_nsp.json
+```
+
+Ese script no usa claves ni extrae contenido. Ten en cuenta que la ruta de port planificada necesita la copia
+de **Steam PC** (ver `docs/knowledge/switch-nsp.md`).
+
 ## Para el desarrollo del port (fases posteriores)
 
 Se irá concretando cuando se cierre la Fase 0. Previsión:

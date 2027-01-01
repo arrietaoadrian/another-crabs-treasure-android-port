@@ -4,12 +4,17 @@ Cada fase tiene un criterio de salida claro. El orden puede ajustarse según lo 
 
 ## Fase 0 — Conocimiento del juego
 
-- [ ] Ejecutar `tools/inspect_game.py` sobre una copia de Steam y publicar el informe.
+- [x] Inspeccionar los NSP de Nintendo Switch disponibles (solo metadatos; ver `knowledge/switch-nsp.md`).
+- [ ] Conseguir la copia de **Steam PC** (necesaria para la ruta Mono + HybridCLR).
+- [ ] Ejecutar `tools/inspect_game.py` sobre la copia de Steam y publicar el informe.
 - [ ] Confirmar versión exacta de Unity, API gráfica y estructura de carpetas.
 - [ ] Inventariar `Managed/`, `StreamingAssets/`, `Plugins/`, bancos FMOD y archivos de assets.
 - [ ] Documentar en `docs/knowledge/the-game.md`.
 
 **Salida:** ficha técnica completa y decisiones D3–D10 revisadas con datos reales.
+
+**Si solo hay copia de Switch:** pausar la hoja de ruta y decidir si se replantea como investigación
+(extracción local de RomFS, versión de Unity, viabilidad de assets) antes de continuar.
 
 ## Fase 1 — Spikes de viabilidad
 

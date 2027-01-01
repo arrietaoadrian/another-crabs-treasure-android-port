@@ -38,11 +38,21 @@ Que el juego ya use un Unity moderno y Mono simplifica mucho la parte de assets 
 
 ## Herramientas
 
-- [`tools/inspect_game.py`](tools/inspect_game.py) — escanea una copia del juego y genera un informe (versión de Unity, DLLs, bancos FMOD, assets, plugins). No modifica nada.
+- [`tools/inspect_game.py`](tools/inspect_game.py) — escanea una copia de **Steam PC** del juego y genera un informe (versión de Unity, DLLs, bancos FMOD, assets, plugins). No modifica nada.
 
   ```sh
   python3 tools/inspect_game.py "/ruta/a/Another Crab's Treasure" --json informe.json
   ```
+
+- [`tools/inspect_nsp.py`](tools/inspect_nsp.py) — lee solo los metadatos de paquetes **NSP de Nintendo Switch** (sin claves ni extracción). La versión de Switch no es la entrada prevista para el port; ver [`docs/knowledge/switch-nsp.md`](docs/knowledge/switch-nsp.md).
+
+  ```sh
+  python3 tools/inspect_nsp.py "/ruta/carpeta con los NSP" --json informe_nsp.json
+  ```
+
+## Copia del juego: PC (Steam) frente a Switch
+
+La ruta de port planificada usa la **copia de Steam para PC** (`AnotherCrabsTreasure_Data/Managed/Assembly-CSharp.dll`, backend Mono). La versión de **Nintendo Switch** (`.nsp` con claves) es IL2CPP + APIs de Horizon/NVN y no sirve como entrada directa; ver [`docs/knowledge/switch-nsp.md`](docs/knowledge/switch-nsp.md).
 
 ## Requisitos previstos (a confirmar)
 

@@ -12,8 +12,10 @@ Solo se publica código propio.
 
 | Parte | Estado |
 | --- | --- |
-| Investigación del juego | Hecha a nivel de ecosistema de mods: Unity **Mono**, FMOD, Rewired, Ink, Steamworks, Unity Services. Ver `knowledge/the-game.md`. |
-| Versión exacta de Unity | **Por confirmar** con los archivos del juego (`tools/inspect_game.py`). Probable 2021.3 o 2022.3 LTS. |
+| Investigación del juego | Hecha a nivel de ecosistema de mods (versión **PC/Steam**): Unity **Mono**, FMOD, Rewired, Ink, Steamworks, Unity Services. Ver `knowledge/the-game.md`. |
+| Copia del juego disponible | **Es la versión de Nintendo Switch (NSP)**, no la de Steam PC. Base 1.0 (221 MB) + update 2.0.001.6 (1.7 GB), inspeccionados solo a nivel de metadatos. Ver `knowledge/switch-nsp.md`. |
+| Versión exacta de Unity | **Por confirmar** con los archivos de la versión PC (`tools/inspect_game.py`). Probable 2021.3 o 2022.3 LTS. |
+| Plataforma objetivo de los archivos | **Bloqueada**: la ruta planificada necesita la copia de Steam PC (Mono). La de Switch es IL2CPP + NVN/Horizon y no sirve como entrada directa. |
 | Convertidor | No empezado. |
 | App / lanzador | No empezado. |
 | Shaders | No empezado. Inventario pendiente. |
@@ -23,8 +25,12 @@ Solo se publica código propio.
 
 ## Próximos pasos (en orden)
 
-1. **Inspección del juego**: alguien con la copia de Steam ejecuta
-   `python3 tools/inspect_game.py "/ruta/Another Crab's Treasure" --json informe.json` y adjunta el JSON
+0. **Conseguir la copia de Steam PC**: los archivos disponibles hoy son NSP de Switch (`knowledge/switch-nsp.md`).
+   La arquitectura planificada (Mono + HybridCLR + assets modernos) se basa en la versión de PC.
+   Si solo se va a disponer de la copia de Switch, hay que decidir si se replantea el proyecto como
+   investigación (ver `switch-nsp.md`) antes de seguir.
+1. **Inspección del juego (PC)**: con la copia de Steam, ejecutar
+   `python3 tools/inspect_game.py "/ruta/Another Crab's Treasure" --json informe.json` y adjuntar el JSON
    (sin archivos del juego) en un issue. Confirmar: versión exacta de Unity, API gráfica, lista de DLLs,
    contenido de `StreamingAssets` (bancos FMOD, vídeos, datos), `Plugins/x86_64`, tipo de assets y tamaño.
 2. **Confirmar hipótesis de arquitectura** (ver `DECISIONS.md` D3–D8) con un spike mínimo:
@@ -39,6 +45,8 @@ Solo se publica código propio.
 
 ## Riesgos principales
 
+- **Plataforma de los archivos**: la copia disponible es de Switch (NSP, IL2CPP). Sin la copia de Steam PC
+  no se puede seguir la ruta Mono + HybridCLR. Portar desde el binario de Switch sería mucho más difícil.
 - **FMOD Studio**: el juego depende de `fmod.dll`/`fmodstudio.dll` de Windows, que no existen en Android y no se
   pueden publicar. Hay que puentear la capa FMOD o decodificar los bancos.
 - **Rewired**: plugin de input con librerías nativas por plataforma; hay que puentearlo o sustituirlo.
