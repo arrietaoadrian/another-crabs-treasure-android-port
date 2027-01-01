@@ -36,10 +36,11 @@ Si se reutiliza código GPL de Ori BF Port, se hará con atribución y mantenien
 * Decisión: usar **Unity 2020.3.49f1** como versión anfitriona para maximizar la compatibilidad de APIs y
   assets con el juego y evitar una migración completa de formato. Los parches serán sobre todo de integración
   (rutas, input, audio, servicios).
-* **Verificado en Fase 1:** toolchain Android arm64/IL2CPP funcional con Unity 2020.3.49f1 + Android Build
-  Support (OpenJDK 8, NDK r19, SDK build-tools 30.0.2, plataformas 29/30), licencia Unity Personal y HybridCLR
-  8.15.0; primer APK de spike compilado (Linear, GLES3/Vulkan, minSdk 26, targetSdk 30). Queda probarlo en
-  dispositivo.
+* **Verificado en Fase 1 (dispositivo):** toolchain Android arm64/IL2CPP funcional con Unity 2020.3.49f1 +
+  Android Build Support (OpenJDK 8, NDK r19, SDK build-tools 30.0.2, plataformas 29/30), licencia Unity
+  Personal y HybridCLR 8.15.0; APK de spike (Linear, GLES3/Vulkan, minSdk 26, targetSdk 30) instalado en
+  Samsung SM-A366E (Android 17/API 37, Adreno 710, GLES3, página 4096 B): carga `HotUpdate.dll.bytes` con
+  HybridCLR y ~120 fps en escena trivial. En APK, `StreamingAssets` se lee con `UnityWebRequest` (no `File`).
 * **A validar en Fase 1:** toolchain Android de 2020.3.49f1 (módulo Android/IL2CPP, Gradle/NDK, targetSdk y
   páginas de 16 KB). Si bloquea en Android actual, plan B: host Unity 2022.3 LTS con conversión de assets.
 * Alternativa descartada de momento: Mono en Android (solo ARMv7 en versiones soportadas; los móviles modernos

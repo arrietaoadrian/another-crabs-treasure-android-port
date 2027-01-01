@@ -1,8 +1,10 @@
 using System;
+using System.Collections;
 using System.IO;
 using System.Reflection;
 using System.Text;
 using UnityEngine;
+using UnityEngine.Networking;
 
 public class SpikeBehaviour : MonoBehaviour
 {
@@ -23,21 +25,42 @@ public class SpikeBehaviour : MonoBehaviour
         _status = sb.ToString();
         Debug.Log(_status);
 
-        LoadHotUpdate();
+        StartCoroutine(LoadHotUpdateRoutine());
     }
 
-    private void LoadHotUpdate()
+    private IEnumerator LoadHotUpdateRoutine()
     {
-#if !UNITY_EDITOR
-        try
+        string path = Application.streamingAssetsPath + "/HotUpdate.dll.bytes";
+        byte[] bytes = null;
+
+        if (path.Contains("://") || path.StartsWith("jar:"))
         {
-            string path = Path.Combine(Application.streamingAssetsPath, "HotUpdate.dll.bytes");
+            using (UnityWebRequest www = UnityWebRequest.Get(path))
+            {
+                yield return www.SendWebRequest();
+                if (www.isNetworkError || www.isHttpError)
+                {
+                    _hotUpdateResult = "HotUpdate web error: " + www.error;
+                    Debug.LogError(_hotUpdateResult);
+                    yield break;
+                }
+                bytes = www.downloadHandler.data;
+            }
+        }
+        else
+        {
             if (!File.Exists(path))
             {
-                _hotUpdateResult = "HotUpdate.dll.bytes missing";
-                return;
+                _hotUpdateResult = "HotUpdate.dll.bytes missing at " + path;
+                Debug.LogWarning(_hotUpdateResult);
+                yield break;
             }
-            Assembly asm = Assembly.Load(File.ReadAllBytes(path));
+            bytes = File.ReadAllBytes(path);
+        }
+
+        try
+        {
+            Assembly asm = Assembly.Load(bytes);
             Type type = asm.GetType("Hello");
             MethodInfo method = type != null ? type.GetMethod("Run", BindingFlags.Public | BindingFlags.Static) : null;
             _hotUpdateResult = method != null ? "HotUpdate: " + method.Invoke(null, null) : "Hello.Run not found";
@@ -46,9 +69,6 @@ public class SpikeBehaviour : MonoBehaviour
         {
             _hotUpdateResult = "HotUpdate error: " + ex.GetType().Name + ": " + ex.Message;
         }
-#else
-        _hotUpdateResult = "HotUpdate skipped in Editor";
-#endif
         Debug.Log(_hotUpdateResult);
     }
 

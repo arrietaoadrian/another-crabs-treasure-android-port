@@ -21,9 +21,10 @@ decisiones D3–D10 revisadas con datos reales.
 
 ## Fase 1 — Spikes de viabilidad
 
-- [x] Instalar toolchain Android arm64/IL2CPP de **Unity 2020.3.49f1** (Editor + Android Build Support +
-  licencia Personal + HybridCLR v8.15.0) y compilar `host/Builds/ACTHostSpike.apk`; **pendiente** probarlo en
-  el dispositivo (hot update `HotUpdate.dll.bytes`, páginas de 16 KB/targetSdk).
+- [x] Toolchain Android arm64/IL2CPP de **Unity 2020.3.49f1** (Editor + Android Build Support + licencia
+  Personal + HybridCLR v8.15.0), APK `host/Builds/ACTHostSpike.apk` compilado y **validado en SM-A366E
+  (Android 17/API 37, Adreno 710, GLES3, Linear)**: hot update cargado con HybridCLR y ~120 fps. Queda probar
+  páginas de 16 KB en otro dispositivo.
 - [ ] `Assembly-CSharp.dll` parcheado (Mono.Cecil) cargado con HybridCLR en el móvil; `Pretitle` (level0)
       con shim de EOS (init sin DLL nativa, ruta de guardado estable) y Analytics desactivado.
 - [ ] Spike de shaders (D10): traducir o sustituir un `AggroCrab/*` y un `Standard` y renderizar en el móvil.

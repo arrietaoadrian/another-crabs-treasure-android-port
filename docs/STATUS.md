@@ -18,7 +18,7 @@ Solo se publica código propio.
 | Versión exacta de Unity | **2020.3.49f1** confirmada en `globalgamemanagers` y `UnityPlayer.dll`. Serie 2020.3.x soportada por HybridCLR. |
 | Plataforma de los archivos | La copia de **Epic (PC Windows)** es la entrada válida (Unity Mono). La de Switch es IL2CPP + NVN/Horizon y no sirve como entrada directa. |
 | Entorno PC | **Preparado (2027-01-01):** Git + `gh`, repo clonado en `C:\dev\another-crabs-treasure-android-port`, copia del juego verificada en `C:\dev\games\Another Crab's Treasure PC`, Unity **2020.3.49f1** + Android Build Support en `C:\Program Files\Unity\Hub\Editor\2020.3.49f1`, licencia Unity Personal activa, HybridCLR **v8.15.0** instalado en el proyecto anfitrión. |
-| Proyecto anfitrión (Fase 1) | **En curso.** `host/` (Unity 2020.3.49f1, Built-in RP, Linear, IL2CPP ARM64) con `ActHost` + `HotUpdate` de prueba, `HybridCLR/Generate/All` y build de `host/Builds/ACTHostSpike.apk` (9,1 MB) **correcto**. Falta probarlo en el móvil. |
+| Proyecto anfitrión (Fase 1) | **En curso, probado en dispositivo.** `host/` (Unity 2020.3.49f1, Built-in RP, Linear, IL2CPP ARM64) con `ActHost` + `HotUpdate`; `host/Builds/ACTHostSpike.apk` compilado e instalado en **Samsung SM-A366E (Android 17 / API 37, Adreno 710, OpenGLES3)**. En pantalla y logcat: `HotUpdate: Hello from HybridCLR HotUpdate!` (carga de DLL por `Assembly.Load` vía HybridCLR) y ~120 fps en escena trivial. |
 | Convertidor | No empezado. Confirmado que los assets son archivos serializados clásicos (83 `levelN`, 83 `sharedassets`, 142 `.resS`, 0 bundles). |
 | App / lanzador | No empezado. |
 | Shaders | Inventariados; sin estrategia decidida aún. **Built-in RP**, 260 shaders únicos (59 `AggroCrab/*`), 45.872 subprogramas, todos **DXBC D3D11** y **0 con ShaderLab**: hará falta traducir o sustituir (D10). |
@@ -32,9 +32,10 @@ Solo se publica código propio.
 **Fase 0 completada** con el informe de `tools/inspect_game.py`, `knowledge/the-game.md` y el análisis
 estático del móvil (`knowledge/analisis-estatico.md`). Ahora, Fase 1 (spikes de viabilidad) en PC/dispositivo:
 
-1. **Toolchain Android con Unity 2020.3.49f1**: ✅ instalado y compilando APK IL2CPP ARM64 con HybridCLR
-   8.15.0. **Pendiente:** instalar `ACTHostSpike.apk` en el móvil, comprobar en pantalla/logs que el hot
-   update `HotUpdate.dll.bytes` se carga con HybridCLR y revisar targetSdk/Android moderno y páginas de 16 KB.
+1. **Toolchain Android con Unity 2020.3.49f1**: ✅ **validado en dispositivo** (SM-A366E, Android 17/API 37,
+   Adreno 710, GLES3, Linear): APK IL2CPP ARM64 con HybridCLR 8.15.0 cargando `HotUpdate.dll.bytes` por
+   `Assembly.Load` desde `StreamingAssets` (vía `UnityWebRequest` en APK) y renderizando a ~120 fps. La página
+   del dispositivo es de 4096 B; falta probar en un dispositivo con páginas de 16 KB.
 2. **Spike de código y arranque**: cargar `Assembly-CSharp.dll` parcheado con Mono.Cecil mediante HybridCLR;
    validar `Pretitle` (level0) con el shim de EOS (que `EOSManager.Awake` no aborte el arranque y que la ruta
    de guardado quede estable) y neutralizar Analytics. (Antes: validar `HotUpdate.dll` en el spike actual.)
