@@ -127,8 +127,11 @@ Si se reutiliza código GPL de Ori BF Port, se hará con atribución y mantenien
   virtual desde los controles táctiles y desde mandos Android, como el `OriPortVirtualPad` de Ori BF Port.
   Alternativas: probar `Platform_Fallback` con `UnityEngine.Input` en Android, aportar la librería Android
   de Rewired, o parchear los puntos de llamada del juego.
-* **Pendiente (Fase 1):** spike en PC/dispositivo para ver si `Rewired_Core` arranca en Android sin la
-  librería nativa y qué backend elige; si no, diseñar shim de `ReInput`/`Player` y mapa táctil.
+* **Spike Fase 1 (dispositivo):** `Rewired.InputManager` real (Rewired 1.1.49.2.U2020) se instancia en Android
+  sin fallo de `libSDL2`; avisa `DataFiles is missing or corrupt` porque el componente creado dinámicamente no
+  tiene la referencia serializada `DataFiles` de la escena/prefab. Hay que cargar el `InputManager` con sus
+  datos (escena/prefab convertido o asignación desde el `RewiredData` del juego) y verificar el backend Android
+  elegido; si no basta, shim de `ReInput`/`Player` y overlay táctil.
 
 ## D7: Offline primero: servicios online neutralizados (actualizada tras análisis estático, 2027-01-01)
 

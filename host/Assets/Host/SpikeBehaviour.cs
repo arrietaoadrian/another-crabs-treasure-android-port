@@ -227,6 +227,24 @@ public class SpikeBehaviour : MonoBehaviour
                     pretitleAdd = " PretitleAddErr=" + ex.GetType().Name + ":" + ex.Message;
                 }
             }
+            try
+            {
+                Type rewiredInput = asm.GetType("Rewired.InputManager");
+                if (rewiredInput != null)
+                {
+                    var rgo = new GameObject("RewiredInputRuntime");
+                    var rcomp = rgo.AddComponent(rewiredInput);
+                    pretitleAdd += " RewiredInput=" + (rcomp != null);
+                }
+                else
+                {
+                    pretitleAdd += " RewiredInput=typeMissing";
+                }
+            }
+            catch (Exception ex)
+            {
+                pretitleAdd += " RewiredInputErr=" + ex.GetType().Name + ":" + ex.Message;
+            }
             _gameAsmResult = "GameAsm OK: " + asm.GetName().Name
                 + " aot=" + aotLoaded + " deps=" + depsLoaded + "/skip" + depsSkipped + "/fail" + depsFailed
                 + " types? Pretitle=" + (pretitle != null) + " GameManager=" + (gm != null)
