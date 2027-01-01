@@ -1,6 +1,6 @@
 # Another Crab's Treasure: Android Port (no oficial)
 
-Port nativo para Android (arm64) de **Another Crab's Treasure**, construido a partir de **tu propia copia de Steam** del juego.
+Port nativo para Android (arm64) de **Another Crab's Treasure**, construido a partir de **tu propia copia de PC (Steam o Epic Games Store)** del juego.
 
 > **Estado: investigación inicial / planificación (día 1).** Todavía no hay APK ni convertidor. Este repositorio contiene solo código y documentación propios: ningún archivo, código, arte, sonido ni otro contenido del juego. Necesitas poseer el juego en Steam para usar el port.
 
@@ -8,7 +8,7 @@ Inspirado en la arquitectura y lecciones de [Ori BF Port](https://github.com/Dee
 
 ## Objetivo
 
-- Ejecutar el juego original en Android arm64 usando los archivos de la copia de Steam del jugador.
+- Ejecutar el juego original en Android arm64 usando los archivos de tu copia de PC (Steam o Epic Games Store).
 - Conversión **en el propio móvil**, sin PC (norte del proyecto, igual que en Ori BF Port).
 - Lanzador propio, controles táctiles y soporte de mando, opciones gráficas y de rendimiento.
 - El repositorio publica **solo código propio**; la app nunca incluye contenido del juego.
@@ -38,7 +38,7 @@ Que el juego ya use un Unity moderno y Mono simplifica mucho la parte de assets 
 
 ## Herramientas
 
-- [`tools/inspect_game.py`](tools/inspect_game.py) — escanea una copia de **Steam PC** del juego y genera un informe (versión de Unity, DLLs, bancos FMOD, assets, plugins). No modifica nada.
+- [`tools/inspect_game.py`](tools/inspect_game.py) — escanea una copia de **PC (Steam/Epic)** del juego y genera un informe (versión de Unity, DLLs, bancos FMOD, assets, plugins). No modifica nada.
 
   ```sh
   python3 tools/inspect_game.py "/ruta/a/Another Crab's Treasure" --json informe.json
@@ -50,14 +50,14 @@ Que el juego ya use un Unity moderno y Mono simplifica mucho la parte de assets 
   python3 tools/inspect_nsp.py "/ruta/carpeta con los NSP" --json informe_nsp.json
   ```
 
-## Copia del juego: PC (Steam) frente a Switch
+## Copia del juego: PC (Steam/Epic) frente a Switch
 
-La ruta de port planificada usa la **copia de Steam para PC** (`AnotherCrabsTreasure_Data/Managed/Assembly-CSharp.dll`, backend Mono). La versión de **Nintendo Switch** (`.nsp` con claves) es IL2CPP + APIs de Horizon/NVN y no sirve como entrada directa; ver [`docs/knowledge/switch-nsp.md`](docs/knowledge/switch-nsp.md).
+La ruta de port planificada usa la **copia de PC para Windows**, ya sea de Steam o de Epic Games Store (`AnotherCrabsTreasure_Data/Managed/Assembly-CSharp.dll`, backend Mono). La versión de Epic es una build de Windows válida; solo puede cambiar la capa de servicios (EOS/Steamworks), que se confirma con el inspector. La versión de **Nintendo Switch** (`.nsp` con claves) es IL2CPP + APIs de Horizon/NVN y no sirve como entrada directa; ver [`docs/knowledge/switch-nsp.md`](docs/knowledge/switch-nsp.md).
 
 ## Requisitos previstos (a confirmar)
 
 - Móvil Android arm64, Android 8.0+ (probablemente mucho más moderno para rendimiento), GPU Vulkan / GLES 3.1, 8 GB de RAM recomendados.
-- Copia propia de Steam de *Another Crab's Treasure* (carpeta `AnotherCrabsTreasure_Data`).
+- Copia propia de PC de *Another Crab's Treasure* (Steam o Epic Games Store; carpeta con `AnotherCrabsTreasure_Data`).
 - Espacio libre suficiente para la copia del juego y la conversión.
 
 ## Aviso legal

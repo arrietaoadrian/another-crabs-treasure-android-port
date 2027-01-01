@@ -5,15 +5,16 @@ copia del juego.
 
 > **Copia disponible:** de momento solo se ha inspeccionado la versión de **Nintendo Switch** (dos NSP:
 > base y actualización). Ver [`switch-nsp.md`](switch-nsp.md). Los datos de abajo (Mono, FMOD, Rewired...)
-> corresponden a la versión de **PC/Steam**, que es la necesaria para la ruta de port planificada.
+> corresponden a la versión de **PC**, que es la necesaria para la ruta de port planificada (sirve tanto la de **Steam** como la de **Epic Games Store**, ambas Windows + Unity Mono).
 
 ## Ficha
 
 - **Nombre:** Another Crab's Treasure
 - **Steam AppID:** 1887840
+- **Epic Games Store:** disponible (App ID `0b2f91f828b54f7baaabc88e7b288849`, namespace `5cc2b4fdaa2d4c5eaf54f5350083007c`, según el catálogo público de Epic)
 - **Desarrolladora / editora:** Aggro Crab
 - **Lanzamiento:** 25 de abril de 2024
-- **Plataformas:** Windows (Steam), consolas; **no** tiene versión Linux/macOS en Steam.
+- **Plataformas:** Windows (Steam y Epic Games Store), consolas; **no** tiene versión Linux/macOS en Steam.
 - **Precio:** de pago.
 - **Requisitos mínimos (Steam):** Windows 10+, CPU 2.5 GHz, 4 GB RAM, GPU GTX 970 o equivalente, DirectX 10,
   6 GB de disco.
@@ -58,7 +59,9 @@ Implicaciones:
 - **Rewired** es el sistema de input. No usa el Input System nuevo ni el legacy directamente.
 - **Ink** es C# puro; sin problema previsible.
 - **Steamworks** (`com.rlabrecque.steamworks.net`) y **Unity Services** están presentes; habrá que neutralizarlos
-  offline (D7).
+  offline (D7). En la build de **Epic** puede haber además **Epic Online Services (EOS)** (DLLs
+  `Epic.OnlineServices.dll` / `EOSSDK-Win64-Shipping.dll`) **[verificar]**. La build de Epic es de Windows y no
+  debería cambiar el backend Mono ni los assets; solo la capa de servicios/online **[verificar con el informe]**.
 - Los shaders de post-procesado y los impostores son candidatos a problemas de traducción/rendimiento.
 
 ## Audio (FMOD)
@@ -95,13 +98,16 @@ Implicaciones:
 ## Otros datos
 
 - Precio y disponibilidad no afectan al port.
-- No se conoce antitamper/DRM más allá de Steamworks **[verificar]**.
+- No se conoce antitamper/DRM más allá de Steamworks/EOS **[verificar]**.
+- La build de Epic Games Store es de Windows; no se espera que cambie el backend Mono ni los assets, solo la capa de
+  servicios/online **[verificar con el informe]**.
 - El juego tiene actualizaciones post-lanzamiento ("Year of the Crab", opción de repetir jefes en 1.0.103+);
   el port debe tolerar distintas versiones o fijar una soportada.
 
 ## Fuentes
 
 - Steam Web API: `https://store.steampowered.com/api/appdetails?appids=1887840`
+- Catálogo público de Epic Games Store (GraphQL `searchStore`, términos "Another Crab")
 - `https://github.com/insomniac-eeper/AnotherCrabsTreasure.GameLibs`
 - `https://github.com/insomniac-eeper/AnotherCrabsTreasureTwitchIntegration`
 - `https://github.com/YukkuriC/CrabTweaks`

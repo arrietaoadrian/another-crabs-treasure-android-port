@@ -4,7 +4,7 @@
 **Inspeccionado con:** `tools/inspect_nsp.py` (solo cabeceras PFS0 y XML de metadatos; sin claves, sin
 descifrar y sin extraer contenido).
 
-> **Importante:** esta es la versión de **Nintendo Switch**, no la copia de Steam para PC. No es la entrada
+> **Importante:** esta es la versión de **Nintendo Switch**, no la copia de PC (Steam/Epic). No es la entrada
 > prevista para la ruta de port planificada (ver `../DECISIONS.md` D3–D6). Las claves (`Keys/`) y los NSP
 > **nunca** deben subirse al repositorio ni compartirse.
 
@@ -37,11 +37,11 @@ Cabeceras NCA (leídas localmente con las claves del usuario, sin extraer datos)
 ## Qué implica para el port
 
 - Un NSP es un contenedor PFS0 con NCAs cifrados; no contiene una carpeta `AnotherCrabsTreasure_Data` ni
-  `Managed/Assembly-CSharp.dll` como la versión de Steam.
+  `Managed/Assembly-CSharp.dll` como la versión de PC.
 - Las builds retail de Unity para Switch usan **IL2CPP** y un ejecutable ARM64 nativo (`main` en ExeFS), con
   APIs de Horizon OS y gráficos **NVN**, además de audio/input específicos de la consola (FMOD y Rewired para
   Switch). Nada de eso funciona directamente en Android.
-- La versión de PC (Steam) usa **Mono** (`Assembly-CSharp.dll` gestionado), que es lo que hace viable la ruta
+- La versión de PC (Steam o Epic Games Store) usa **Mono** (`Assembly-CSharp.dll` gestionado), que es lo que hace viable la ruta
   de port planificada (parchear IL + HybridCLR, assets modernos de Unity, etc.).
 - La versión de Switch podría servir como fuente de assets si se extrae con herramientas de homebrew (en
   local), pero **no aporta el código C# gestionado** necesario para HybridCLR; habría que hacer ingeniería
@@ -49,7 +49,7 @@ Cabeceras NCA (leídas localmente con las claves del usuario, sin extraer datos)
 
 ## Decisión pendiente
 
-1. **Recomendado:** conseguir/apuntar la copia de **Steam PC** de *Another Crab's Treasure* y ejecutar
+1. **Recomendado:** usar la copia de **PC** (Steam o Epic Games Store) de *Another Crab's Treasure* y ejecutar
    `tools/inspect_game.py` sobre ella.
 2. Si solo se dispone de la copia de Switch: replantear el proyecto como investigación (extracción local del
    RomFS, versión de Unity, viabilidad de reutilizar assets) antes de prometer un port jugable.

@@ -3,7 +3,7 @@
 ## Lo mínimo para colaborar hoy
 
 - Python 3.8+ (para `tools/inspect_game.py`).
-- Una copia legal de *Another Crab's Treasure* en Steam.
+- Una copia legal de *Another Crab's Treasure* para PC (Steam o Epic Games Store).
 - Opcional: `git`, y un editor de texto.
 
 Con eso ya puedes ejecutar la inspección y abrir issues con datos:
@@ -22,13 +22,13 @@ python3 tools/inspect_nsp.py "/ruta/carpeta con los NSP" --json informe_nsp.json
 ```
 
 Ese script no usa claves ni extrae contenido. Ten en cuenta que la ruta de port planificada necesita la copia
-de **Steam PC** (ver `docs/knowledge/switch-nsp.md`).
+de **PC** (Steam o Epic Games Store; ver `docs/knowledge/switch-nsp.md`).
 
 ## Para el desarrollo del port (fases posteriores)
 
 Se irá concretando cuando se cierre la Fase 0. Previsión:
 
-- **PC de desarrollo**: Windows con la copia de Steam, Unity Hub + la versión de Unity que use el juego,
+- **PC de desarrollo**: Windows con la copia de PC (Steam o Epic), Unity Hub + la versión de Unity que use el juego,
   .NET 8 SDK, Android SDK/NDK, ILSpy (`ilspycmd`) y las herramientas de AssetsTools.NET.
 - **Móvil Android de pruebas** arm64 con depuración USB (`adb`).
 - **Herramientas de inspección**: BepInEx 5 (Mono) y un plugin de volcado de objetos si hace falta.

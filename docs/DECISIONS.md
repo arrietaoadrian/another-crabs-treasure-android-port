@@ -6,9 +6,9 @@ Formato: cada decisión tiene fecha, contexto, decisión y alternativas. Se pued
 
 * El repositorio publica solo código, herramientas y documentación propios. **Nunca** se suben DLLs, assets,
   shaders, bancos de audio, vídeos, textos ni ningún otro contenido del juego.
-* La app final no incluirá contenido del juego: cada jugador parte de su copia de Steam.
+* La app final no incluirá contenido del juego: cada jugador parte de su copia de PC (Steam o Epic Games Store).
 * Licencia GPL-3.0-or-later, compatible con Ori BF Port y con los kits de UI de los que bebe ese proyecto.
-* No se implementa ningún bypass de DRM ni de Steam; el juego dispone de caminos offline que se usarán.
+* No se implementa ningún bypass de DRM ni de Steam/Epic; el juego dispone de caminos offline que se usarán.
 
 ## D2: Aprender de Ori BF Port, no copiarlo a ciegas (2027-01-01)
 
@@ -47,7 +47,7 @@ Si se reutiliza código GPL de Ori BF Port, se hará con atribución y mantenien
 ## D5: Audio FMOD: puente propio o decodificación, sin librerías propietarias (propuesta, 2027-01-01)
 
 * `FMODUnity.dll` / `FMODUnityResonance.dll` llaman a `fmod.dll`/`fmodstudio.dll` (Windows). No se pueden
-  distribuir binarios de FMOD sin licencia y no existen para Android en la copia de Steam.
+  distribuir binarios de FMOD sin licencia y no existen para Android en la copia de PC.
 * Opciones a evaluar en este orden:
   1. Sustituir la capa `FMODUnity` por un shim propio que reproduzca los eventos usando audio de Unity
      (decodificando antes los bancos FSB5/Vorbis del jugador, si su formato lo permite).
@@ -64,11 +64,13 @@ Si se reutiliza código GPL de Ori BF Port, se hará con atribución y mantenien
 * Alternativa: parchear los puntos de llamada del juego si Rewired resulta difícil de puentear.
 * **Pendiente:** confirmar si Rewired incluye backend Android en la DLL o depende de plugins nativos.
 
-## D7: Offline primero: Steamworks y Unity Services neutralizados (propuesta, 2027-01-01)
+## D7: Offline primero: servicios online neutralizados (propuesta, 2027-01-01)
 
-* Sin login de Steam ni servicios online en una primera versión. `com.rlabrecque.steamworks.net` y los módulos
-  `Unity.Services.*` / `UnityEngine.Purchasing` se sustituyen por stubs propios o se desactivan por parche.
-* No se simula identidad de Steam ni propiedad del juego: solo se evita que el juego falle al no encontrarlos.
+* Sin login de Steam/Epic ni servicios online en una primera versión. `com.rlabrecque.steamworks.net`, los
+  módulos EOS que aparezcan en la build de Epic (`Epic.OnlineServices` / `EOSSDK`) y `Unity.Services.*` /
+  `UnityEngine.Purchasing` se sustituyen por stubs propios o se desactivan por parche.
+* No se simula identidad de Steam/Epic ni propiedad del juego: solo se evita que el juego falle al no encontrarlos.
+* La copia de Epic Games Store (Windows) es una fuente válida igual que la de Steam (D2, D9).
 * Logros/logros locales y guardado local pueden añadirse más adelante.
 
 ## D8: Guardado en `persistentDataPath` (propuesta, 2027-01-01)

@@ -4,7 +4,7 @@
 
 ## Objetivo
 
-Port nativo Android (arm64) de *Another Crab's Treasure* (Steam, Aggro Crab, 2024): lanzador, controles táctiles,
+Port nativo Android (arm64) de *Another Crab's Treasure* (PC: Steam/Epic, Aggro Crab, 2024): lanzador, controles táctiles,
 mandos, opciones gráficas y conversión en el propio dispositivo a partir de la copia del juego del usuario.
 Solo se publica código propio.
 
@@ -12,10 +12,10 @@ Solo se publica código propio.
 
 | Parte | Estado |
 | --- | --- |
-| Investigación del juego | Hecha a nivel de ecosistema de mods (versión **PC/Steam**): Unity **Mono**, FMOD, Rewired, Ink, Steamworks, Unity Services. Ver `knowledge/the-game.md`. |
-| Copia del juego disponible | **Es la versión de Nintendo Switch (NSP)**, no la de Steam PC. Base 1.0 (221 MB) + update 2.0.001.6 (1.7 GB), inspeccionados solo a nivel de metadatos. Ver `knowledge/switch-nsp.md`. |
-| Versión exacta de Unity | **Por confirmar** con los archivos de la versión PC (`tools/inspect_game.py`). Probable 2021.3 o 2022.3 LTS. |
-| Plataforma objetivo de los archivos | **Bloqueada**: la ruta planificada necesita la copia de Steam PC (Mono). La de Switch es IL2CPP + NVN/Horizon y no sirve como entrada directa. |
+| Investigación del juego | Hecha a nivel de ecosistema de mods (versión **PC**): Unity **Mono**, FMOD, Rewired, Ink, Steamworks/Unity Services. Ver `knowledge/the-game.md`. |
+| Copia del juego disponible | En la carpeta inspeccionada había **NSP de Nintendo Switch** (base 1.0 + update 2.0.001.6; ver `knowledge/switch-nsp.md`). El usuario tiene además **copia de Epic Games Store (PC Windows)**, que sí sirve para la ruta planificada. **Pendiente:** copiarla al teléfono y ejecutar `tools/inspect_game.py`. |
+| Versión exacta de Unity | **Por confirmar** con los archivos de la copia de Epic (`tools/inspect_game.py`). Probable 2021.3 o 2022.3 LTS. |
+| Plataforma objetivo de los archivos | La copia de **Epic Games Store (PC Windows)** es la entrada válida (Unity **Mono**, como la de Steam). La de Switch es IL2CPP + NVN/Horizon y no sirve como entrada directa. |
 | Convertidor | No empezado. |
 | App / lanzador | No empezado. |
 | Shaders | No empezado. Inventario pendiente. |
@@ -25,11 +25,9 @@ Solo se publica código propio.
 
 ## Próximos pasos (en orden)
 
-0. **Conseguir la copia de Steam PC**: los archivos disponibles hoy son NSP de Switch (`knowledge/switch-nsp.md`).
-   La arquitectura planificada (Mono + HybridCLR + assets modernos) se basa en la versión de PC.
-   Si solo se va a disponer de la copia de Switch, hay que decidir si se replantea el proyecto como
-   investigación (ver `switch-nsp.md`) antes de seguir.
-1. **Inspección del juego (PC)**: con la copia de Steam, ejecutar
+0. **Usar la copia de Epic Games Store (PC Windows)**: el juego está en Epic (App `0b2f91f828b54f7baaabc88e7b288849`, namespace `5cc2b4fdaa2d4c5eaf54f5350083007c`) y esa build de Windows sirve para la ruta Mono + HybridCLR.
+   Copiar la carpeta instalada del juego al teléfono (o ejecutar el inspector en el PC) y continuar con el paso 1.
+1. **Inspección del juego (PC)**: con la copia de Epic (o Steam), ejecutar
    `python3 tools/inspect_game.py "/ruta/Another Crab's Treasure" --json informe.json` y adjuntar el JSON
    (sin archivos del juego) en un issue. Confirmar: versión exacta de Unity, API gráfica, lista de DLLs,
    contenido de `StreamingAssets` (bancos FMOD, vídeos, datos), `Plugins/x86_64`, tipo de assets y tamaño.
@@ -45,8 +43,9 @@ Solo se publica código propio.
 
 ## Riesgos principales
 
-- **Plataforma de los archivos**: la copia disponible es de Switch (NSP, IL2CPP). Sin la copia de Steam PC
-  no se puede seguir la ruta Mono + HybridCLR. Portar desde el binario de Switch sería mucho más difícil.
+- **Servicios de Epic**: la build de Epic puede usar Epic Online Services (EOS) en lugar de o junto a Steamworks;
+  hay que confirmarlo con el inspector y añadir el stub offline correspondiente.
+- **Copia de Switch**: los NSP de Switch no sirven como entrada (IL2CPP + NVN); solo la copia de PC es válida.
 - **FMOD Studio**: el juego depende de `fmod.dll`/`fmodstudio.dll` de Windows, que no existen en Android y no se
   pueden publicar. Hay que puentear la capa FMOD o decodificar los bancos.
 - **Rewired**: plugin de input con librerías nativas por plataforma; hay que puentearlo o sustituirlo.
@@ -55,7 +54,7 @@ Solo se publica código propio.
 - **Rendimiento 3D**: requisitos de PC (GTX 970) muy por encima de un móvil de gama media; el objetivo realista
   es gama alta (Snapdragon 8 Gen 2 / equivalente) y 30–60 fps adaptativos.
 - **Tamaño/memoria**: ~6 GB de juego; la conversión en dispositivo necesita espacio y RAM.
-- **Servicios**: Unity Services (Analytics/Purchasing) y Steamworks deben quedar offline sin romper el arranque.
+- **Servicios**: Unity Services (Analytics/Purchasing), Steamworks y/o Epic Online Services deben quedar offline sin romper el arranque.
 
 ## Preguntas abiertas
 
@@ -63,7 +62,8 @@ Solo se publica código propio.
 - ¿Los shaders del juego están como ShaderLab+bytecode en los assets, o solo como bytecode?
 - ¿FMOD usa un único banco multiplataforma o bancos por plataforma? ¿Formato FSB5/Vorbis?
 - ¿Rewired incluye algún backend Android o habrá que interceptar `Rewired_Core`?
-- ¿El juego tiene algún antitamper/DRM? (Steam solamente, en principio).
+- ¿El juego tiene algún antitamper/DRM? (Steamworks/Epic, por confirmar).
+- ¿La build de Epic incluye Steamworks, EOS o ambos?
 - ¿ Los saves `.crab` son compatibles entre PC y el port?
 
 ## Cómo ayudar

@@ -169,7 +169,7 @@ def print_report(reports: list[dict], source: str) -> None:
             print(f"    - {e['name']} ({human(e['bytes'])})")
     print("=" * 72)
     print("Nota: un NSP es la versión de Nintendo Switch (normalmente IL2CPP y APIs de Horizon/NVN),")
-    print("no la copia de Steam para PC. Ver docs/knowledge/switch-nsp.md.")
+    print("no la copia de PC (Steam/Epic). Ver docs/knowledge/switch-nsp.md.")
     print("=" * 72)
 
 

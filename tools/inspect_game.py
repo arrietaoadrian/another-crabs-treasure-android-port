@@ -31,8 +31,16 @@ KEY_MANAGED = [
     "Unity.Postprocessing.Runtime.dll",
     "sc.posteffects.runtime.dll",
     "AmplifyImpostors.dll",
+    "Epic.OnlineServices.dll",
 ]
-KEY_NATIVE = ["fmod.dll", "fmodstudio.dll", "Rewired_Windows.dll", "steam_api64.dll"]
+KEY_NATIVE = [
+    "fmod.dll",
+    "fmodstudio.dll",
+    "Rewired_Windows.dll",
+    "steam_api64.dll",
+    "EOSSDK-Win64-Shipping.dll",
+    "EOSSDK-Win32-Shipping.dll",
+]
 
 
 def human(n: float) -> str:
@@ -199,6 +207,18 @@ def inspect(game_path: str) -> dict:
                     )
     report["native_plugins"] = natives
 
+    eos_native = any(
+        "eossdk" in p["path"].lower() for p in natives
+    )
+    report["services_hint"] = {
+        "steamworks_managed": "com.rlabrecque.steamworks.net.dll" in managed_dlls,
+        "steam_api_native": any(
+            p["path"].lower().endswith("steam_api64.dll") for p in natives
+        ),
+        "epic_eos_managed": "Epic.OnlineServices.dll" in managed_dlls,
+        "epic_eos_native": eos_native,
+    }
+
     # StreamingAssets
     streaming = os.path.join(data_dir, "StreamingAssets")
     if os.path.isdir(streaming):
@@ -270,6 +290,14 @@ def print_report(r: dict) -> None:
     present = [k for k, v in sb["key_assemblies"].items() if v]
     print(f"  Clave presentes: {', '.join(present) or '-'}")
     print(f"  Clave ausentes:  {', '.join(missing) or '-'}")
+    sh = r.get("services_hint", {})
+    svc = []
+    if sh.get("steamworks_managed") or sh.get("steam_api_native"):
+        svc.append("Steamworks")
+    if sh.get("epic_eos_managed") or sh.get("epic_eos_native"):
+        svc.append("Epic Online Services (EOS)")
+    if svc:
+        print(f"  Servicios detectados: {', '.join(svc)}")
     if r["native_plugins"]:
         print("Plugins nativos:")
         for p in r["native_plugins"]:

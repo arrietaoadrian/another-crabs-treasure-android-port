@@ -5,8 +5,8 @@ Cada fase tiene un criterio de salida claro. El orden puede ajustarse según lo 
 ## Fase 0 — Conocimiento del juego
 
 - [x] Inspeccionar los NSP de Nintendo Switch disponibles (solo metadatos; ver `knowledge/switch-nsp.md`).
-- [ ] Conseguir la copia de **Steam PC** (necesaria para la ruta Mono + HybridCLR).
-- [ ] Ejecutar `tools/inspect_game.py` sobre la copia de Steam y publicar el informe.
+- [x] Conseguir una copia de **PC** válida: el usuario tiene la de **Epic Games Store** (Windows, Mono), válida para la ruta.
+- [ ] Copiar la copia de Epic al teléfono (o ejecutar el inspector en el PC) y publicar el informe de `tools/inspect_game.py`.
 - [ ] Confirmar versión exacta de Unity, API gráfica y estructura de carpetas.
 - [ ] Inventariar `Managed/`, `StreamingAssets/`, `Plugins/`, bancos FMOD y archivos de assets.
 - [ ] Documentar en `docs/knowledge/the-game.md`.
@@ -38,7 +38,7 @@ Cada fase tiene un criterio de salida claro. El orden puede ajustarse según lo 
 ## Fase 3 — Arranque del juego
 
 - [ ] Bootstrap de escenas y carga de sistemas del juego.
-- [ ] Neutralizar Steamworks / Unity Services / Purchasing.
+- [ ] Neutralizar Steamworks / Epic Online Services / Unity Services / Purchasing.
 - [ ] Resolver FMOD y Rewired (ver D5/D6).
 - [ ] Llegar al menú principal sin errores críticos.
 
