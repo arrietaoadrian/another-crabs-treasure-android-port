@@ -10,6 +10,7 @@ public class SpikeBehaviour : MonoBehaviour
 {
     private string _status = "init";
     private string _hotUpdateResult = "not loaded";
+    private string _assetResult = "bundle not loaded";
     private float _elapsed;
     private float _fpsSmoothed = 60f;
 
@@ -26,6 +27,7 @@ public class SpikeBehaviour : MonoBehaviour
         Debug.Log(_status);
 
         StartCoroutine(LoadHotUpdateRoutine());
+        StartCoroutine(LoadAssetBundleRoutine());
     }
 
     private IEnumerator LoadHotUpdateRoutine()
@@ -72,6 +74,65 @@ public class SpikeBehaviour : MonoBehaviour
         Debug.Log(_hotUpdateResult);
     }
 
+    private IEnumerator LoadAssetBundleRoutine()
+    {
+        string bundlePath = Path.Combine(Application.persistentDataPath, "gamespikebundle");
+        if (!File.Exists(bundlePath))
+        {
+            _assetResult = "bundle missing: " + bundlePath;
+            Debug.LogWarning(_assetResult);
+            yield break;
+        }
+
+        AssetBundle bundle = null;
+        try
+        {
+            bundle = AssetBundle.LoadFromFile(bundlePath);
+            if (bundle == null)
+            {
+                _assetResult = "AssetBundle.LoadFromFile returned null";
+                yield break;
+            }
+
+            GameObject prefab = bundle.LoadAsset<GameObject>("SwordSpike");
+            if (prefab == null)
+            {
+                _assetResult = "prefab SwordSpike not found in bundle";
+                yield break;
+            }
+
+            GameObject instance = Instantiate(prefab);
+            instance.name = "SwordSpikeInstance";
+            Renderer renderer = instance.GetComponentInChildren<Renderer>();
+            if (renderer != null)
+            {
+                float maxDim = Mathf.Max(renderer.bounds.size.x, renderer.bounds.size.y, renderer.bounds.size.z);
+                if (maxDim > 0.0001f)
+                {
+                    instance.transform.localScale = Vector3.one * (1.5f / maxDim);
+                }
+                Material mat = renderer.sharedMaterial;
+                Texture tex = mat != null ? mat.mainTexture : null;
+                Texture2D tex2d = tex as Texture2D;
+                _assetResult = "bundle OK: " + prefab.name
+                    + " shader=" + (mat != null ? mat.shader.name : "null")
+                    + " tex=" + (tex != null ? tex.width + "x" + tex.height : "null")
+                    + (tex2d != null ? " fmt=" + tex2d.format : "");
+            }
+            instance.transform.position = new Vector3(1.05f, 0.15f, 0f);
+            instance.transform.rotation = Quaternion.Euler(0f, -25f, 0f);
+
+            // Keep bundle alive while the scene runs.
+            DontDestroyOnLoad(instance);
+        }
+        catch (Exception ex)
+        {
+            _assetResult = "bundle error: " + ex.GetType().Name + ": " + ex.Message;
+        }
+        Debug.Log(_assetResult);
+        yield break;
+    }
+
     private void Update()
     {
         _elapsed += Time.unscaledDeltaTime;
@@ -85,8 +146,8 @@ public class SpikeBehaviour : MonoBehaviour
 
     private void OnGUI()
     {
-        GUI.skin.label.fontSize = Mathf.Max(14, Screen.width / 50);
+        GUI.skin.label.fontSize = Mathf.Max(14, Screen.width / 55);
         GUI.Label(new Rect(20, 20, Screen.width - 40, Screen.height - 40),
-            _status + "\n" + _hotUpdateResult + "\nFPS: " + _fpsSmoothed.ToString("F1") + "  elapsed: " + _elapsed.ToString("F1") + "s");
+            _status + "\n" + _hotUpdateResult + "\n" + _assetResult + "\nFPS: " + _fpsSmoothed.ToString("F1") + "  elapsed: " + _elapsed.ToString("F1") + "s");
     }
 }

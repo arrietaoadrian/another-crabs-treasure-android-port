@@ -118,4 +118,98 @@ public static class PortSpikeTools
             throw new Exception("Android spike build failed: " + report.summary.result);
         }
     }
+
+    public static void BuildAssetSpike()
+    {
+        ConfigureProject();
+
+        const string dir = "Assets/GameSpike";
+        const string texPath = dir + "/costume.png";
+        const string modelPath = dir + "/sword.obj";
+        const string matPath = dir + "/SwordMat.mat";
+        const string prefabPath = dir + "/SwordSpike.prefab";
+
+        if (!File.Exists(texPath) || !File.Exists(modelPath))
+        {
+            throw new FileNotFoundException("GameSpike extracted assets missing (expected costume.png and sword.obj)");
+        }
+        AssetDatabase.Refresh();
+
+        var ti = AssetImporter.GetAtPath(texPath) as TextureImporter;
+        if (ti == null)
+        {
+            throw new Exception("TextureImporter not found for " + texPath);
+        }
+        ti.textureType = TextureImporterType.Default;
+        ti.mipmapEnabled = true;
+        ti.sRGBTexture = true;
+        ti.alphaSource = TextureImporterAlphaSource.FromInput;
+        ti.wrapMode = TextureWrapMode.Clamp;
+        var androidSettings = new TextureImporterPlatformSettings
+        {
+            name = "Android",
+            maxTextureSize = 512,
+            format = TextureImporterFormat.ASTC_6x6,
+            textureCompression = TextureImporterCompression.Compressed,
+            overridden = true,
+        };
+        ti.SetPlatformTextureSettings(androidSettings);
+        ti.SaveAndReimport();
+
+        var mi = AssetImporter.GetAtPath(modelPath) as ModelImporter;
+        if (mi != null)
+        {
+            mi.globalScale = 1f;
+            mi.materialImportMode = ModelImporterMaterialImportMode.None;
+            mi.isReadable = true;
+            mi.SaveAndReimport();
+        }
+
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+        if (mat == null)
+        {
+            mat = new Material(Shader.Find("Standard"));
+            AssetDatabase.CreateAsset(mat, matPath);
+        }
+        mat.shader = Shader.Find("Standard");
+        mat.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+        mat.SetColor("_Color", Color.white);
+        mat.SetFloat("_Glossiness", 0.15f);
+        EditorUtility.SetDirty(mat);
+        AssetDatabase.SaveAssets();
+
+        var model = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
+        if (model == null)
+        {
+            throw new Exception("OBJ model not imported: " + modelPath);
+        }
+        var go = UnityEngine.Object.Instantiate(model);
+        go.name = "SwordSpike";
+        foreach (var renderer in go.GetComponentsInChildren<Renderer>())
+        {
+            renderer.sharedMaterial = mat;
+        }
+        PrefabUtility.SaveAsPrefabAsset(go, prefabPath);
+        UnityEngine.Object.DestroyImmediate(go);
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+
+        const string outDir = "Builds/GameSpike";
+        Directory.CreateDirectory(outDir);
+        var builds = new[]
+        {
+            new AssetBundleBuild
+            {
+                assetBundleName = "gamespikebundle",
+                assetNames = new[] { prefabPath, matPath, texPath, modelPath },
+            },
+        };
+        AssetBundleManifest manifest = BuildPipeline.BuildAssetBundles(outDir, builds, BuildAssetBundleOptions.None, BuildTarget.Android);
+        if (manifest == null)
+        {
+            throw new Exception("AssetBundle build failed");
+        }
+        string bundleFile = Path.GetFullPath(Path.Combine(outDir, "gamespikebundle"));
+        Debug.Log("PortSpikeTools: AssetBundle built " + bundleFile + " size=" + new FileInfo(bundleFile).Length);
+    }
 }

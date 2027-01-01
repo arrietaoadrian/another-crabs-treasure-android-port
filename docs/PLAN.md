@@ -30,8 +30,9 @@ decisiones D3–D10 revisadas con datos reales.
 - [ ] Spike de shaders (D10): traducir o sustituir un `AggroCrab/*` y un `Standard` y renderizar en el móvil.
 - [ ] Spike de Rewired (D6): `Platform_Fallback` en Android o shim de `ReInput`/`Player` + overlay táctil.
 - [ ] Prueba de audio (D5): reproducir un sonido FSB5/Vorbis decodificado de `Master Bank.bank` con AudioSource.
-- [ ] Texture2D + Mesh + prefab de ACT convertidos y cargados en Unity 2020.3.49f1 en Android; validar
-      recompresión de texturas y política para mapas 8192².
+- [x] Spike básico de assets: `Texture2D` (512×512 → ASTC_6x6) y `Mesh` (OBJ) extraídos del juego con UnityPy,
+      empaquetados en AssetBundle Android y renderizados en dispositivo (`AssetBundle.LoadFromFile`).
+      **Pendiente:** prefab/escena completa, lotes de recompresión y política para mapas 8192².
 - [ ] Una escena del juego cargada y un shader del juego renderizando en el móvil.
 
 **Salida:** informe con capturas y tiempos; arquitectura confirmada o corregida.

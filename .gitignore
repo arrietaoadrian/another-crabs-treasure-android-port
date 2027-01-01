@@ -28,6 +28,10 @@ host/act-debug.keystore
 host/act-debug.keystore.meta
 host/Assets/StreamingAssets/HotUpdate.dll.bytes
 host/Assets/StreamingAssets/HotUpdate.dll.bytes.meta
+host/Assets/StreamingAssets/GameSpike/
+host/Assets/StreamingAssets/GameSpike.meta
+host/Assets/GameSpike/
+host/Assets/GameSpike.meta
 host/Assets/HybridCLRGenerate/
 host/Assets/HybridCLRGenerate.meta
 host/Packages/com.code-philosophy.hybridclr/

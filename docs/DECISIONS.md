@@ -61,7 +61,10 @@ Si se reutiliza código GPL de Ori BF Port, se hará con atribución y mantenien
   tres mapas a 8192×8192 (`Map_Unfathom`, `Map_OpenOcean`, `Map_BleachedCity`), uno a 6144², dos ~5K y
   16 a 4096². Las texturas PC son DXT/BC y los mapas enormes son un riesgo de VRAM: el convertidor deberá
   recompresión a ASTC/ETC2 y/o reducir resolución con mip streaming.
-* **Pendiente:** validar calidad y tiempos de recompresión en dispositivo y decidir resolución máxima de mapa.
+* **Spike Fase 1 validado en dispositivo:** textura extraída del juego (512×512 DXT5 → PNG → **ASTC_6x6**) y malla
+  `PlasticSword_LOD0` exportada a OBJ; AssetBundle Android cargado con `AssetBundle.LoadFromFile` y renderizado en
+  SM-A366E (Adreno 710, GLES3, Linear) con shader Standard. UnityPy decodifica las texturas; falta el flujo masivo.
+* **Pendiente:** validar calidad/tiempos de recompresión masiva y decidir resolución máxima de mapa.
 
 ## D5: Audio FMOD: puente propio o decodificación, sin librerías propietarias (actualizada tras análisis estático, 2027-01-01)
 
