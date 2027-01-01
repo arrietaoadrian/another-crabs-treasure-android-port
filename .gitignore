@@ -32,3 +32,26 @@ __pycache__/
 # SO
 .DS_Store
 Thumbs.db
+
+# Archivos del juego (nunca subir)
+*.nsp
+*.xci
+*.nca
+*.tik
+*.cert
+*.bank
+*.assets
+*.resS
+*.resource
+*.crab
+*_Data/
+MonoBleedingEdge/
+*.egstore/
+
+# Claves y credenciales (nunca subir)
+prod.keys
+title.keys
+*.keys
+*credentials*.json
+*.legendary
+.legendary/

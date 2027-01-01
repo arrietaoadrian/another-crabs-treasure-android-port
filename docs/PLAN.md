@@ -5,31 +5,32 @@ Cada fase tiene un criterio de salida claro. El orden puede ajustarse según lo 
 ## Fase 0 — Conocimiento del juego
 
 - [x] Inspeccionar los NSP de Nintendo Switch disponibles (solo metadatos; ver `knowledge/switch-nsp.md`).
-- [x] Conseguir una copia de **PC** válida: el usuario tiene la de **Epic Games Store** (Windows, Mono), válida para la ruta.
-- [ ] Copiar la copia de Epic al teléfono (o ejecutar el inspector en el PC) y publicar el informe de `tools/inspect_game.py`.
-- [ ] Confirmar versión exacta de Unity, API gráfica y estructura de carpetas.
-- [ ] Inventariar `Managed/`, `StreamingAssets/`, `Plugins/`, bancos FMOD y archivos de assets.
-- [ ] Documentar en `docs/knowledge/the-game.md`.
+- [x] Conseguir una copia de **PC** válida: **Epic Games Store** (Windows, Mono), descargada en el móvil con Legendary (`guides/descargar-copia-pc.md`).
+- [x] Ejecutar `tools/inspect_game.py` sobre la copia de Epic y documentar el informe.
+- [x] Confirmar versión exacta de Unity (**2020.3.49f1**) y estructura de carpetas; API gráfica exacta pendiente de shaders.
+- [x] Inventariar `Managed/` (166 DLLs), `StreamingAssets/` (2 bancos FMOD + 8 JSON), `Plugins/x86_64` (11 entradas) y archivos de assets (83 niveles, 83 sharedassets, 142 `.resS`, 0 bundles).
+- [x] Documentar en `docs/knowledge/the-game.md` y revisar D3–D10.
 
-**Salida:** ficha técnica completa y decisiones D3–D10 revisadas con datos reales.
+**Salida:** ficha técnica completa (copia Epic `2.0.000.4.7`, 7,9 GB) y decisiones D3–D10 revisadas con datos reales.
 
 **Si solo hay copia de Switch:** pausar la hoja de ruta y decidir si se replantea como investigación
 (extracción local de RomFS, versión de Unity, viabilidad de assets) antes de continuar.
 
 ## Fase 1 — Spikes de viabilidad
 
-- [ ] Texture2D + Mesh + prefab de ACT cargados en Unity 2022.3 en Android.
+- [ ] Validar toolchain Android arm64/IL2CPP de **Unity 2020.3.49f1** con HybridCLR (o decidir cambio de host, D3).
+- [ ] Texture2D + Mesh + prefab de ACT convertidos y cargados en Unity 2020.3.49f1 en Android.
 - [ ] `Assembly-CSharp.dll` parcheado (Mono.Cecil) cargado con HybridCLR en el móvil.
 - [ ] Una escena del juego cargada y un shader del juego renderizando en el móvil.
-- [ ] Prueba de audio: reproducir un sonido decodificado de un banco FMOD con AudioSource de Unity.
+- [ ] Prueba de audio: reproducir un sonido decodificado de `Master Bank.bank` con AudioSource de Unity.
 
 **Salida:** informe con capturas y tiempos; arquitectura confirmada o corregida.
 
 ## Fase 2 — Convertidor en el dispositivo
 
 - [ ] Binario .NET NativeAOT arm64 con el conversor.
-- [ ] Empaquetado de assets a bundles de Unity 2022.3.
-- [ ] Conversión de texturas (ASTC/ETC2), mallas y referencias.
+- [ ] Empaquetado de assets a bundles de Unity 2020.3.49f1 (o carga directa si se mantiene la versión exacta).
+- [ ] Conversión de texturas (ASTC/ETC2), mallas, shaders y referencias.
 - [ ] Parches IL del juego (rutas, guardado, offline, hooks).
 - [ ] Reanudable, con progreso y borrado opcional de originales.
 
@@ -38,7 +39,7 @@ Cada fase tiene un criterio de salida claro. El orden puede ajustarse según lo 
 ## Fase 3 — Arranque del juego
 
 - [ ] Bootstrap de escenas y carga de sistemas del juego.
-- [ ] Neutralizar Steamworks / Epic Online Services / Unity Services / Purchasing.
+- [ ] Neutralizar Steamworks / Epic Online Services / Unity Services / Purchasing (la build de Epic trae Steamworks y EOS a la vez).
 - [ ] Resolver FMOD y Rewired (ver D5/D6).
 - [ ] Llegar al menú principal sin errores críticos.
 

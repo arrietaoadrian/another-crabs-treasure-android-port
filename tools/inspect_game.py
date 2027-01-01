@@ -32,6 +32,8 @@ KEY_MANAGED = [
     "sc.posteffects.runtime.dll",
     "AmplifyImpostors.dll",
     "Epic.OnlineServices.dll",
+    "com.Epic.OnlineServices.dll",
+    "com.playeveryware.eos.dll",
 ]
 KEY_NATIVE = [
     "fmod.dll",
@@ -215,7 +217,14 @@ def inspect(game_path: str) -> dict:
         "steam_api_native": any(
             p["path"].lower().endswith("steam_api64.dll") for p in natives
         ),
-        "epic_eos_managed": "Epic.OnlineServices.dll" in managed_dlls,
+        "epic_eos_managed": any(
+            n in managed_dlls
+            for n in (
+                "Epic.OnlineServices.dll",
+                "com.Epic.OnlineServices.dll",
+                "com.playeveryware.eos.dll",
+            )
+        ),
         "epic_eos_native": eos_native,
     }
 

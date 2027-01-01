@@ -2,7 +2,7 @@
 
 Port nativo para Android (arm64) de **Another Crab's Treasure**, construido a partir de **tu propia copia de PC (Steam o Epic Games Store)** del juego.
 
-> **Estado: investigación inicial / planificación (día 1).** Todavía no hay APK ni convertidor. Este repositorio contiene solo código y documentación propios: ningún archivo, código, arte, sonido ni otro contenido del juego. Necesitas poseer el juego en Steam para usar el port.
+> **Estado: Fase 0 completada (investigación del juego); empezando Fase 1 (spikes).** Todavía no hay APK ni convertidor. Este repositorio contiene solo código y documentación propios: ningún archivo, código, arte, sonido ni otro contenido del juego. Necesitas poseer el juego (Steam o Epic Games Store) para usar el port.
 
 Inspirado en la arquitectura y lecciones de [Ori BF Port](https://github.com/Deez-coder/ori-blind-forest-android-port) (GPL-3.0-or-later), pero adaptado a un juego mucho más moderno.
 
@@ -17,16 +17,16 @@ Inspirado en la arquitectura y lecciones de [Ori BF Port](https://github.com/Dee
 
 | Aspecto | Ori DE (referencia) | Another Crab's Treasure |
 | --- | --- | --- |
-| Motor | Unity 5.3.2 (2015) | Unity moderno (2021.3 / 2022.3 LTS, por confirmar) |
+| Motor | Unity 5.3.2 (2015) | Unity 2020.3.49f1 LTS (confirmado) |
 | Backend de scripts | Mono (`Assembly-CSharp.dll`) | Mono (`Assembly-CSharp.dll`) |
-| Assets | Formato Unity 5.3, sin type trees | Formato Unity moderno |
+| Assets | Formato Unity 5.3, sin type trees | Serializados clásicos Unity 2020.3 (83 niveles, 0 bundles) |
 | Shaders | DXBC D3D11 → GLSL ES traducidos a mano | Shaders modernos de Unity; falta inventariar |
 | Audio | AudioClip/FSB5 de Unity | **FMOD Studio** (bancos `.bank`) |
 | Input | Unity legacy + XInput | **Rewired** |
 | Juego | 2.5D | 3D (soulslike), mucho más pesado |
-| Tamaño | ~11 GB | ~6 GB |
+| Tamaño | ~11 GB | ~7,9 GB instalado (Epic `2.0.000.4.7`) |
 
-Que el juego ya use un Unity moderno y Mono simplifica mucho la parte de assets y código, pero aparecen retos nuevos: **FMOD**, **Rewired**, shaders modernos y el rendimiento 3D en móvil.
+Que el juego use Unity 2020.3.49f1 LTS con backend Mono simplifica la parte de assets y código (misma versión disponible para Android y soportada por HybridCLR), pero aparecen retos nuevos: **FMOD** (un único banco `Master Bank.bank`), **Rewired**, shaders de Built-in RP y el rendimiento 3D en móvil.
 
 ## Documentación
 
@@ -35,6 +35,7 @@ Que el juego ya use un Unity moderno y Mono simplifica mucho la parte de assets 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — decisiones de arquitectura.
 - [`docs/knowledge/the-game.md`](docs/knowledge/the-game.md) — lo que sabemos del juego (verificado y por verificar).
 - [`docs/guides/setup.md`](docs/guides/setup.md) — entorno de desarrollo y primer paso.
+- [`docs/guides/descargar-copia-pc.md`](docs/guides/descargar-copia-pc.md) — cómo descargar tu copia de PC de Epic en el móvil (o PC) con Legendary, el mismo flujo de Epic que usa GameNative.
 
 ## Herramientas
 
@@ -52,13 +53,14 @@ Que el juego ya use un Unity moderno y Mono simplifica mucho la parte de assets 
 
 ## Copia del juego: PC (Steam/Epic) frente a Switch
 
-La ruta de port planificada usa la **copia de PC para Windows**, ya sea de Steam o de Epic Games Store (`AnotherCrabsTreasure_Data/Managed/Assembly-CSharp.dll`, backend Mono). La versión de Epic es una build de Windows válida; solo puede cambiar la capa de servicios (EOS/Steamworks), que se confirma con el inspector. La versión de **Nintendo Switch** (`.nsp` con claves) es IL2CPP + APIs de Horizon/NVN y no sirve como entrada directa; ver [`docs/knowledge/switch-nsp.md`](docs/knowledge/switch-nsp.md).
+La ruta de port planificada usa la **copia de PC para Windows**, ya sea de Steam o de Epic Games Store (`AnotherCrabsTreasure_Data/Managed/Assembly-CSharp.dll`, backend Mono). La build de Epic inspeccionada (`2.0.000.4.7`) usa Unity **2020.3.49f1**, Mono, y trae **Steamworks y Epic Online Services (EOS) a la vez**; ambos se neutralizarán en el port. La versión de **Nintendo Switch** (`.nsp` con claves) es IL2CPP + APIs de Horizon/NVN y no sirve como entrada directa; ver [`docs/knowledge/switch-nsp.md`](docs/knowledge/switch-nsp.md).
 
 ## Requisitos previstos (a confirmar)
 
 - Móvil Android arm64, Android 8.0+ (probablemente mucho más moderno para rendimiento), GPU Vulkan / GLES 3.1, 8 GB de RAM recomendados.
 - Copia propia de PC de *Another Crab's Treasure* (Steam o Epic Games Store; carpeta con `AnotherCrabsTreasure_Data`).
-- Espacio libre suficiente para la copia del juego y la conversión.
+- Espacio libre suficiente: la copia de Epic ocupa ~7,9 GB instalada, más lo que necesite la conversión.
+- Pendiente de confirmar en Fase 1 la compatibilidad de Unity 2020.3.49f1 con Android actual (páginas de 16 KB, targetSdk).
 
 ## Aviso legal
 
