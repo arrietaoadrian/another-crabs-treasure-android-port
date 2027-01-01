@@ -128,10 +128,11 @@ public static class PortSpikeTools
         const string modelPath = dir + "/sword.obj";
         const string matPath = dir + "/SwordMat.mat";
         const string prefabPath = dir + "/SwordSpike.prefab";
+        const string audioPath = "Assets/AudioSpike/sample.ogg";
 
-        if (!File.Exists(texPath) || !File.Exists(modelPath))
+        if (!File.Exists(texPath) || !File.Exists(modelPath) || !File.Exists(audioPath))
         {
-            throw new FileNotFoundException("GameSpike extracted assets missing (expected costume.png and sword.obj)");
+            throw new FileNotFoundException("GameSpike/AudioSpike extracted assets missing");
         }
         AssetDatabase.Refresh();
 
@@ -201,7 +202,7 @@ public static class PortSpikeTools
             new AssetBundleBuild
             {
                 assetBundleName = "gamespikebundle",
-                assetNames = new[] { prefabPath, matPath, texPath, modelPath },
+                assetNames = new[] { prefabPath, matPath, texPath, modelPath, audioPath },
             },
         };
         AssetBundleManifest manifest = BuildPipeline.BuildAssetBundles(outDir, builds, BuildAssetBundleOptions.None, BuildTarget.Android);

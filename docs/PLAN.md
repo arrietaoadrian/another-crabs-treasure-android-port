@@ -29,7 +29,8 @@ decisiones D3–D10 revisadas con datos reales.
       con shim de EOS (init sin DLL nativa, ruta de guardado estable) y Analytics desactivado.
 - [ ] Spike de shaders (D10): traducir o sustituir un `AggroCrab/*` y un `Standard` y renderizar en el móvil.
 - [ ] Spike de Rewired (D6): `Platform_Fallback` en Android o shim de `ReInput`/`Player` + overlay táctil.
-- [ ] Prueba de audio (D5): reproducir un sonido FSB5/Vorbis decodificado de `Master Bank.bank` con AudioSource.
+- [x] Spike de audio (D5): primer sample FSB5/Vorbis (`Lobster_Swing_1`) reconstruido a Ogg con header Vorbis y
+  reproducido en Android con `AudioSource` (48 kHz, estéreo). **Pendiente:** decodificador/eventos masivos y FMOD shim.
 - [x] Spike básico de assets: `Texture2D` (512×512 → ASTC_6x6) y `Mesh` (OBJ) extraídos del juego con UnityPy,
       empaquetados en AssetBundle Android y renderizados en dispositivo (`AssetBundle.LoadFromFile`).
       **Pendiente:** prefab/escena completa, lotes de recompresión y política para mapas 8192².

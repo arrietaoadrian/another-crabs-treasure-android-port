@@ -11,6 +11,7 @@ public class SpikeBehaviour : MonoBehaviour
     private string _status = "init";
     private string _hotUpdateResult = "not loaded";
     private string _assetResult = "bundle not loaded";
+    private string _audioResult = "audio not loaded";
     private float _elapsed;
     private float _fpsSmoothed = 60f;
 
@@ -122,6 +123,24 @@ public class SpikeBehaviour : MonoBehaviour
             instance.transform.position = new Vector3(1.05f, 0.15f, 0f);
             instance.transform.rotation = Quaternion.Euler(0f, -25f, 0f);
 
+            AudioClip clip = bundle.LoadAsset<AudioClip>("sample");
+            if (clip != null)
+            {
+                AudioSource source = gameObject.AddComponent<AudioSource>();
+                source.clip = clip;
+                source.loop = true;
+                source.volume = 0.35f;
+                source.Play();
+                _audioResult = "Audio OK: " + clip.frequency + "Hz ch=" + clip.channels
+                    + " len=" + clip.length.ToString("F2") + "s playing=" + source.isPlaying
+                    + " state=" + clip.loadState;
+            }
+            else
+            {
+                _audioResult = "audio clip not found in bundle";
+            }
+            Debug.Log(_audioResult);
+
             // Keep bundle alive while the scene runs.
             DontDestroyOnLoad(instance);
         }
@@ -148,6 +167,6 @@ public class SpikeBehaviour : MonoBehaviour
     {
         GUI.skin.label.fontSize = Mathf.Max(14, Screen.width / 55);
         GUI.Label(new Rect(20, 20, Screen.width - 40, Screen.height - 40),
-            _status + "\n" + _hotUpdateResult + "\n" + _assetResult + "\nFPS: " + _fpsSmoothed.ToString("F1") + "  elapsed: " + _elapsed.ToString("F1") + "s");
+            _status + "\n" + _hotUpdateResult + "\n" + _assetResult + "\n" + _audioResult + "\nFPS: " + _fpsSmoothed.ToString("F1") + "  elapsed: " + _elapsed.ToString("F1") + "s");
     }
 }

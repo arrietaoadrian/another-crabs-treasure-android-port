@@ -84,8 +84,10 @@ Si se reutiliza código GPL de Ori BF Port, se hará con atribución y mantenien
   2. Usar el runtime FMOD Studio Android 2.2.26 obtenido legalmente por el jugador (licencia FMOD; no se
      incluye en el repo).
   3. Desactivar audio en una primera fase para avanzar en el resto del port.
-* **Pendiente (Fase 1):** spike de decodificación FSB5/Vorbis → AudioSource y estimación de trabajo del
-  shim de eventos; validar el banco con FMOD Android si el jugador aporta la librería.
+* **Spike Fase 1 validado:** el banco se decodifica sin FMOD leyendo el FSB5 (2.920 samples reconstruibles a Ogg con
+  `fsb5`+libvorbis; p. ej. `Lobster_Swing_1` 48 kHz estéreo 1,01 s) y suena en Android con `AudioSource` (asset
+  bundle). **Pendiente:** automatizar la reconstrucción Ogg en el convertidor (o decodificador nativo), mapear los
+  2.920 samples a eventos/parámetros del `Master Bank.strings.bank` y el shim de `FMODUnity`/emitters.
 
 ## D6: Input: Rewired como punto de inyección (actualizada tras análisis estático, 2027-01-01)
 
