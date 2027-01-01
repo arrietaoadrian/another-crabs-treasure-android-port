@@ -60,4 +60,20 @@
   <assembly fullname="UnityEngine.TLSModule" preserve="all"/>
   <assembly fullname="UnityEngine.SubstanceModule" preserve="all"/>
   <assembly fullname="UnityEngine.CrashReportingModule" preserve="all"/>
+  <assembly fullname="System.Numerics" preserve="all"/>
+  <assembly fullname="System.Numerics.Vectors" preserve="all"/>
+  <assembly fullname="System.Runtime.Serialization" preserve="all"/>
+  <assembly fullname="System.Runtime.Serialization.Xml" preserve="all"/>
+  <assembly fullname="System.Collections" preserve="all"/>
+  <assembly fullname="System.Collections.Concurrent" preserve="all"/>
+  <assembly fullname="System.Data" preserve="all"/>
+  <assembly fullname="System.Configuration" preserve="all"/>
+  <assembly fullname="System.IO.Compression" preserve="all"/>
+  <assembly fullname="System.Net" preserve="all"/>
+  <assembly fullname="System.Security" preserve="all"/>
+  <assembly fullname="System.Diagnostics.Tracing" preserve="all"/>
+  <assembly fullname="System.Net.Http" preserve="all"/>
+  <assembly fullname="System.Json" preserve="all"/>
+  <assembly fullname="System.Xml.Linq" preserve="all"/>
+  <assembly fullname="System.Xml.Serialization" preserve="all"/>
 </linker>

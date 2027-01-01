@@ -29,8 +29,9 @@ decisiones D3–D10 revisadas con datos reales.
       `Pretitle`, `GameManager`, `EOSProjectManager` resueltos. Requirió preservar módulos/sistema en `link.xml`,
       metadatos AOT (incluido `netstandard`) y parchear `Rewired.Utils.ExternalTools` (interfaz `IExternalTools`)
       para evitar fallo de VTableSetUp de HybridCLR.
-- [ ] Ejecutar `Pretitle` (level0) con shim de EOS (init sin DLL nativa, ruta de guardado estable), Rewired/FMOD
-      y Analytics desactivado; convertir la escena a AssetBundle y cargarla.
+- [x] Instanciar `Pretitle` real en Android: `Awake`/`Start` ejecutados, EOS offline con parche `EOSManager`/`EOSSingleton`
+      y `UserSettings` funcionando con `AudioManager.UpdateVolume` stub. **Pendiente:** escena `Pretitle`/`Title`
+      convertida a AssetBundle, shim FMOD/Rewired y flujo completo hasta el menú.
 - [x] Spike básico de shaders (D10): shader sustituto propio `AggroCrab/PropShaderSimple` sobre malla/textura del
   juego renderizado en el móvil. **Pendiente:** cobertura de familias/estrategia de sustitución o traducción masiva.
 - [ ] Spike de Rewired (D6): `Platform_Fallback` en Android o shim de `ReInput`/`Player` + overlay táctil.
