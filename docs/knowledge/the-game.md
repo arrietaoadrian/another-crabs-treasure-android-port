@@ -1,7 +1,8 @@
 # El juego: hechos verificados y por verificar
 
 **Actualizado:** 2027-01-01, tras descargar e inspeccionar la copia de **Epic Games Store (PC Windows)** en el
-teléfono con `tools/inspect_game.py`. Lo marcado como **[verificar]** sigue pendiente.
+teléfono con `tools/inspect_game.py` y completar el análisis estático de assets, shaders y ensamblados
+(detalle en [`analisis-estatico.md`](analisis-estatico.md)). Lo marcado como **[verificar]** sigue pendiente.
 
 > **Copias disponibles:**
 > - **PC / Epic Games Store** (la válida para el port): build `2.0.000.4.7`, instalada en Descargas y
@@ -35,6 +36,11 @@ teléfono con `tools/inspect_game.py`. Lo marcado como **[verificar]** sigue pen
 - **Backend Mono**, no IL2CPP: `AnotherCrabsTreasure_Data/Managed/` contiene **166 DLLs** (32,2 MB en total),
   incluidas `Assembly-CSharp.dll` y `Assembly-CSharp-firstpass.dll`; no hay artefactos `il2cpp_data` ni
   `GameAssembly.dll`. Los mods usan **BepInEx 5 (rama Unity Mono)**.
+- `BuildSettings.m_GraphicsAPIs = [2]` → **solo D3D11** en PC; `m_ActiveColorSpace = 1` (**Linear**);
+  `PlayerSettings.activeInputHandler = 0` (**Input Manager clásico**); splash de Unity desactivado.
+- `Assembly-CSharp.dll`: 2.169 tipos, 15.477 métodos, 13.882 campos y 44 referencias.
+  `Assembly-CSharp-firstpass.dll`: 1.128 tipos (DOTween, DOTweenPro, TextMeshPro, FinalIK, Curvy), sin
+  referencias a servicios online.
 - `RuntimeInitializeOnLoads.json` (3,6 KB) y `ScriptingAssemblies.json` (5,0 KB) están presentes.
 - HybridCLR declara soporte para la serie **2020.3.x**, así que la versión exacta del juego es compatible
   con la estrategia de host IL2CPP + HybridCLR (ver D3).
@@ -102,17 +108,33 @@ Verificado:
 - No hay bancos separados por plataforma (ni Android, ni Linux, etc.) en esta copia.
 - Nativos: `fmodstudio.dll`, `resonanceaudio.dll` y `xaudio2_9redist.dll`; no se distribuye `fmod.dll`
   suelto, pero el runtime de FMOD Studio está.
-
-**[verificar]** códec interno de los bancos (previsiblemente FSB5/Vorbis o FADPCM), si un mismo banco sirve
-para Android y si el formato permite decodificación offline con herramientas propias. Estrategia en D5.
+- **Verificado por análisis estático:**
+  - `Master Bank.bank` es un RIFF `FEV FMT` versión 141; su chunk `SND ` incrusta **un único FSB5**
+    (versión 1, 2.920 muestras, modo `0xF` = **Vorbis**, 331.892.416 B de datos).
+  - `fmodstudio.dll` es **FMOD Studio Runtime 2.2.26 (build 148250)**.
+  - `FMODUnity.dll` declara 583 P/Invoke, todos contra el módulo `fmodstudio`; incluye
+    `FMODUnity.PlatformAndroid`.
+  - En escenas y assets hay **451 `StudioEventEmitter`** (55 archivos) y **36 `StudioListener`** (17 archivos).
+- **[verificar]** si el banco FEV 141 es compatible con el runtime FMOD Android 2.2.26 (debería, al ser la
+  misma versión) y viabilidad de un decodificador FSB5/Vorbis propio. Estrategia en D5.
 
 ## Input (Rewired)
 
-- `Rewired_Core.dll` + `Rewired_Windows.dll`.
+- `Rewired_Core.dll` (1.293 tipos, 13.388 métodos) + `Rewired_Windows.dll` (740 tipos, ofuscado, solo Windows).
 - Nativos de Rewired en la copia PC: `Rewired_DirectInput.dll` y `Rewired_WindowsGamingInput.dll`.
 - Steam indica "Full controller support", "Gamepad Recommended", soporte DualShock/DualSense.
-- **[verificar]** si `Rewired_Core.dll` trae backend Android o si habrá que interceptar en la capa `Rewired_Core`
-  para alimentar un pad virtual (D6).
+- **Verificado por análisis estático:**
+  - El juego hace **2.474 llamadas a 735 métodos de Rewired**; `UserDataStore_CrabFile` (85 métodos)
+    guarda los mapeos.
+  - Componentes en escenas: `Rewired.InputManager` en `level1`, `level2`, `level3` y **dos** en `level31`;
+    `RewiredEventSystem` y `RewiredStandaloneInputModule` en `level1`–`level3`.
+  - `Rewired_Core.dll` solo tiene **55 P/Invoke con módulo `SDL2` / `libSDL2-2.0.so.0`**; incluye
+    `Platform_Fallback`, `Platform_SDL2`, interfaces `IAndroidFallback*` y cadenas `Rewired_Android`,
+    pero **no hay librería nativa Android de Rewired en la copia PC**.
+  - Referencias a `UnityEngine.Input` con soporte táctil (`get_touchCount`, `get_touches`, `GetTouch`,
+    `multiTouchEnabled`, `acceleration`), coherente con `activeInputHandler = 0`.
+- **[verificar]** si `Rewired_Core.dll` funciona en Android con `Platform_Fallback`/`UnityEngine.Input` o si
+  hay que interceptar `ReInput`/`Player` o aportar la librería nativa Android de Rewired (D6).
 
 ## Guardado
 
@@ -120,7 +142,20 @@ para Android y si el formato permite decodificación offline con herramientas pr
   `%USERPROFILE%\AppData\LocalLow\Aggro Crab\AnotherCrabsTreasure`
 - Archivos de guardado con extensión `.crab`; parece haber 3 carpetas/ranuras.
 - El título soporta guardado en la nube (Epic/Steam).
-- **[verificar]** estructura exacta y compatibilidad con el port.
+- **Verificado por análisis estático:**
+  - 6 ranuras: `Save1`…`Save6/SaveFile_{slot}.CRAB`, con backups `.bak`. Formato JSON
+    (`Newtonsoft.Json` + `JsonUtility`), con control de versión.
+  - Ajustes en `UserSettings.userSettings` y mapeos de Rewired en `ControlMapping.userSettings`, ambos
+    JSON en el mismo directorio.
+  - `GameManager.get_persistentDataPath()` = `Application.persistentDataPath + "/" + EOSManager.Instance.GetProductUserId()`.
+    Sin login EOS ese valor es `null` → ruta `{persistentDataPath}/` y saves en `.../files//Save1/...`
+    (doble barra, funcional en Android/Linux).
+  - `ProductUserId.ToString()` es nativo; un shim de EOS debe devolver un ID estable gestionado o
+    parchear la ruta.
+  - `SaveLoad.SaveGame` son no-ops vacíos; el guardado real pasa por `SaveData`.
+  - Valores por defecto de `UserSettings`: 60 fps de tope, VSync y `maxFPS` a 0, calidad gráfica y de
+    texturas a 0, post-procesado activo, 7 resoluciones base en los arrays estáticos.
+- **[verificar]** compatibilidad real de los `.crab` de PC con el port y plan de import/export.
 
 ## Assets, shaders y render
 
@@ -136,10 +171,20 @@ Verificado:
   - `sharedassets18.assets.resS`: 552,4 MB; `sharedassets24.assets.resS`: 281,8 MB; `sharedassets51.assets.resS`: 248,1 MB.
   - Los `.resS` suman 5,1 GB y los `.assets` 1,0 GB.
 - `Resources/` contiene `unity default resources` y `unity_builtin_extra` (recursos integrados estándar).
-- No hay DLLs de URP (`Unity.RenderPipelines.Universal.Runtime.dll`) ni de HDRP. Todo apunta a
-  **Built-in Render Pipeline** con PostProcessing v2, SC Post Effects y Amplify Impostors.
-- **[verificar]** API gráfica exacta de Windows (previsiblemente D3D11) y si los shaders conservan ShaderLab
-  o solo bytecode por plataforma; ver D10.
+- No hay DLLs de URP (`Unity.RenderPipelines.Universal.Runtime.dll`) ni de HDRP: **Built-in Render Pipeline**
+  confirmado con PostProcessing v2, SC Post Effects y Amplify Impostors.
+- **Shaders (análisis estático de 85 archivos, incluido `globalgamemanagers.assets`):**
+  - **261 objetos Shader** (260 nombres únicos), **45.872 subprogramas**, 0 fallos.
+  - **100 % D3D11 (`DXBC`)** y **0 con fuente ShaderLab** (`m_Script` vacío, `m_ShaderIsBaked = True`).
+  - 79 shaders están en `globalgamemanagers.assets` (siempre incluidos), entre ellos los `AggroCrab/*`.
+  - Familias: AggroCrab 59 (16.345 variantes, 114,9 MB), otros/juego 80 (12.299), Standard/built-in 7,
+    PostProcessing v2 24, Terrain 18, partículas/VFX 20, Amplify Impostors 6, AdvancedTerrainGrass 5,
+    Custom 9, ASE 3, Legacy 6, ProBuilder 8, SC Post Effects 10, Tree Creator 4, SWS 1.
+  - Ver D10: no se puede recompilar desde fuente; hará falta traducción DXBC→GLSL ES/SPIR-V o sustitución.
+- **Texturas:** 2.892 `Texture2D` en `resources.assets` + `sharedassets*`; 2.752 con `m_StreamData`.
+  Formatos: DXT1 1.763, DXT5 757, RGBA32 207, Alpha8 97, R8 63, RGB24 50, DXT5Crunched 29, BC7 25,
+  DXT3 11 y R16 9. Tres mapas a **8192×8192** (`Map_Unfathom`, `Map_OpenOcean`, `Map_BleachedCity`),
+  `Map_Flotsamvale` 6144², `Map_grove` 5168² y `Map_Pinbarge` 5080²; 16 texturas a 4096².
 
 ## Servicios online, DRM y lanzador
 
@@ -153,6 +198,23 @@ Verificado:
   comprobación de propiedad]**.
 - Todos los servicios online deben neutralizarse para el port offline (D7); no se simula identidad de
   Steam/Epic.
+- **Verificado por análisis estático:**
+  - `com.rlabrecque.steamworks.net.dll` y `com.playeveryware.eos.dll` son stubs; `SteamManager.get_Initialized`
+    devuelve `false` constante y el juego no llama a Steamworks. `GameManager.InitSteamworks` no tiene
+    llamadores y solo actuaría con `debugBuildSettings.steamworksActive`.
+  - EOS: `Pretitle.Awake` (escena `level0`) crea en runtime un GameObject `"EOSManager"` con
+    `EOSManager` (plugin) y `EOSProjectManager`; no hay componentes EOS en escenas. `EOSManager.Awake`
+    inicializa EOS y enlaza con `EOSSDK-Win64-Shipping` (640 P/Invoke a esa DLL de Windows); en Android
+    fallará la inicialización nativa. `EOSProjectManager.Login` sin `authPassword` del lanzador de Epic
+    registra `"EOS: no exchange code, game was not launched from the Epic Games Launcher"` y no hace login;
+    los logros quedan en no-op.
+  - `EOSManager.Instance` (`EOSSingleton`) es un singleton C# perezoso y existe aunque falle el `Awake`.
+  - Unity Services Analytics: 9 llamadas, todas desde `GameManager.InitAnalytics` (invocado en
+    `<Start>d__88`); Purchasing no se usa.
+  - `StreamingAssets/EOS/` tiene configuración por plataforma (incluida `eos_android_config.json`), pero
+    los bindings gestionados solo apuntan a la DLL de Windows.
+- **[verificar]** que la excepción de `EOSManager.Awake` en Android no aborte `Pretitle` (spike en
+  dispositivo) y si `EOSBootstrapper.exe` hace alguna comprobación de propiedad.
 
 ## Otros datos
 
@@ -164,6 +226,8 @@ Verificado:
 ## Fuentes
 
 - Inspección local de la copia de Epic (`tools/inspect_game.py`; solo metadatos, sin contenido del juego).
+- Análisis estático local con UnityPy/dnfile/dncil (fuera del repositorio); resultados en
+  [`analisis-estatico.md`](analisis-estatico.md).
 - Steam Web API: `https://store.steampowered.com/api/appdetails?appids=1887840`
 - Catálogo público de Epic Games Store (GraphQL `searchStore`, términos "Another Crab")
 - `https://github.com/insomniac-eeper/AnotherCrabsTreasure.GameLibs`

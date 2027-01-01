@@ -47,50 +47,93 @@ Si se reutiliza código GPL de Ori BF Port, se hará con atribución y mantenien
   mantener los datos serializados si conviene.
 * Tareas previsibles: recompresión de texturas para GPU móvil (ASTC/ETC2 según soporte), mallas si procede,
   shaders (D10), remapeo de referencias, listas de precarga y apertura perezosa.
-* **Pendiente:** formatos de textura originales, tamaños y si las texturas PC (BC/DXT) se pueden convertir sin
-  pérdida apreciable; ver spike de Fase 1.
+* Verificado en el análisis estático: 2.892 `Texture2D` (2.752 con `m_StreamData` en `.resS`), formatos
+  DXT1 1.763, DXT5 757, RGBA32 207, Alpha8 97, R8 63, RGB24 50, DXT5Crunched 29, BC7 25, DXT3 11 y R16 9;
+  tres mapas a 8192×8192 (`Map_Unfathom`, `Map_OpenOcean`, `Map_BleachedCity`), uno a 6144², dos ~5K y
+  16 a 4096². Las texturas PC son DXT/BC y los mapas enormes son un riesgo de VRAM: el convertidor deberá
+  recompresión a ASTC/ETC2 y/o reducir resolución con mip streaming.
+* **Pendiente:** validar calidad y tiempos de recompresión en dispositivo y decidir resolución máxima de mapa.
 
-## D5: Audio FMOD: puente propio o decodificación, sin librerías propietarias (propuesta, 2027-01-01)
+## D5: Audio FMOD: puente propio o decodificación, sin librerías propietarias (actualizada tras análisis estático, 2027-01-01)
 
-* `FMODUnity.dll` / `FMODUnityResonance.dll` llaman a `fmodstudio.dll` (Windows). No se pueden distribuir
-  binarios de FMOD sin licencia y no existen para Android en la copia de PC.
+* `FMODUnity.dll` llama solo a `fmodstudio.dll` (583 P/Invoke, módulo `fmodstudio`; FMOD Studio Runtime
+  **2.2.26 build 148250** en PC). No se pueden distribuir binarios de FMOD sin licencia y no existen para
+  Android en la copia de PC.
 * Confirmado: `StreamingAssets` solo contiene `Master Bank.bank` (327,5 MiB), `Master Bank.strings.bank`
-  (102,8 KiB) y 8 JSON de EOS/Unity Services. No hay bancos por plataforma; hay un único banco de contenido.
-  Nativos: `fmodstudio.dll`, `resonanceaudio.dll`, `xaudio2_9redist.dll`.
+  (102,8 KiB) y 8 JSON de EOS/Unity Services. No hay bancos por plataforma.
+* **Verificado:** `Master Bank.bank` es RIFF `FEV FMT` versión 141; el chunk `SND ` contiene **un único FSB5**
+  (versión 1, 2.920 muestras, modo `0xF` = **Vorbis**, 331.892.416 B de datos). `Master Bank.strings.bank`
+  contiene las tablas de nombres de eventos/parámetros.
+* Hay 451 `StudioEventEmitter` (55 archivos) y 36 `StudioListener` (17 archivos) en escenas y assets.
 * Opciones a evaluar en este orden:
-  1. Sustituir la capa `FMODUnity` por un shim propio que reproduzca los eventos usando audio de Unity
-     (decodificando antes los bancos FSB5/Vorbis/FADPCM del jugador, si su formato lo permite).
-  2. Usar el runtime FMOD para Android obtenido legalmente por el jugador (requiere licencia FMOD; no se
+  1. Sustituir la capa `FMODUnity` por un shim propio que reproduzca los eventos con audio de Unity
+     (decodificando el banco FSB5/Vorbis del jugador con libvorbis/stb_vorbis o decodificador propio; los
+     eventos y parámetros se reconstruyen desde el banco/strings).
+  2. Usar el runtime FMOD Studio Android 2.2.26 obtenido legalmente por el jugador (licencia FMOD; no se
      incluye en el repo).
   3. Desactivar audio en una primera fase para avanzar en el resto del port.
-* **Pendiente:** identificar el códec interno de los bancos y la complejidad de un reproductor/decodificador
-  propio (spike de Fase 1).
+* **Pendiente (Fase 1):** spike de decodificación FSB5/Vorbis → AudioSource y estimación de trabajo del
+  shim de eventos; validar el banco con FMOD Android si el jugador aporta la librería.
 
-## D6: Input: Rewired como punto de inyección (propuesta, 2027-01-01)
+## D6: Input: Rewired como punto de inyección (actualizada tras análisis estático, 2027-01-01)
 
-* Todo el input del juego pasa por `Rewired_Core.dll` (con backend nativo `Rewired_Windows.dll` en PC).
+* Todo el input del juego pasa por `Rewired_Core.dll` (con backend nativo `Rewired_Windows.dll` en PC):
+  2.474 llamadas a 735 métodos de Rewired; `UserDataStore_CrabFile` guarda los mapeos.
+* Componentes en escenas: `Rewired.InputManager` en `level1`, `level2`, `level3` y dos en `level31`;
+  `RewiredEventSystem` y `RewiredStandaloneInputModule` en `level1`–`level3`.
+* Verificado: `Rewired_Core.dll` solo tiene 55 P/Invoke con módulo `SDL2`/`libSDL2-2.0.so.0`, incluye
+  `Platform_Fallback`/`Platform_SDL2`, interfaces `IAndroidFallback*` y cadenas `Rewired_Android`, pero la
+  copia PC **no trae librería nativa Android de Rewired**. `PlayerSettings.activeInputHandler = 0`
+  (Input Manager clásico) y `Rewired_Core` referencia `UnityEngine.Input` táctil (`touches`, `GetTouch`,
+  `multiTouchEnabled`, `acceleration`).
 * Estrategia preferida: interceptar en `Rewired_Core` (o en la capa que use el juego) para alimentar un pad
   virtual desde los controles táctiles y desde mandos Android, como el `OriPortVirtualPad` de Ori BF Port.
-* Alternativa: parchear los puntos de llamada del juego si Rewired resulta difícil de puentear.
-* **Pendiente:** confirmar si Rewired incluye backend Android en la DLL o depende de plugins nativos.
+  Alternativas: probar `Platform_Fallback` con `UnityEngine.Input` en Android, aportar la librería Android
+  de Rewired, o parchear los puntos de llamada del juego.
+* **Pendiente (Fase 1):** spike en PC/dispositivo para ver si `Rewired_Core` arranca en Android sin la
+  librería nativa y qué backend elige; si no, diseñar shim de `ReInput`/`Player` y mapa táctil.
 
-## D7: Offline primero: servicios online neutralizados (propuesta, 2027-01-01)
+## D7: Offline primero: servicios online neutralizados (actualizada tras análisis estático, 2027-01-01)
 
 * Sin login de Steam/Epic ni servicios online en una primera versión. La build de Epic contiene **a la vez**
   Steamworks (`com.rlabrecque.steamworks.net` + `steam_api64.dll`) y **EOS** (`com.playeveryware.eos*.dll`,
   `com.Epic.OnlineServices.dll`, `EOSSDK-Win64-Shipping.dll`), además de `Unity.Services.*` y
   `UnityEngine.Purchasing`; todos se sustituyen por stubs propios o se desactivan por parche.
 * No se simula identidad de Steam/Epic ni propiedad del juego: solo se evita que el juego falle al no encontrarlos.
+* **Verificado:**
+  - Steamworks es un stub (solo `<Module>` en `com.rlabrecque.steamworks.net.dll`), `SteamManager.get_Initialized`
+    devuelve `false` constante, el juego no llama a Steamworks y `GameManager.InitSteamworks` no tiene llamadores.
+  - EOS: no hay componentes EOS en escenas. `Pretitle.Awake` (escena `level0`) crea en runtime el GameObject
+    `"EOSManager"` y le añade `EOSManager` (plugin) + `EOSProjectManager`. `EOSManager.Awake` → `EOSSingleton.Init`
+    enlaza con `EOSSDK-Win64-Shipping` (640 P/Invoke a esa DLL de Windows): en Android fallará la init nativa;
+    `Tick` comprueba null. `EOSProjectManager.Login` sin `authPassword` del lanzador de Epic registra
+    `"EOS: no exchange code, game was not launched from the Epic Games Launcher"` y no hace login; los logros
+    quedan en no-op. `EOSManager.Instance` (`EOSSingleton`) es un singleton C# perezoso y sigue existiendo.
+  - **Riesgo de guardado:** `GameManager.get_persistentDataPath()` incluye `EOSManager.Instance.GetProductUserId()`;
+    sin login es `null` (ruta `{persistentDataPath}/`), pero `ProductUserId.ToString()` es nativo. El shim de EOS
+    debe evitar la inicialización nativa, no romper `Pretitle` y devolver un ID estable con `ToString()` gestionado
+    (o parchear `persistentDataPath`).
+  - Unity Analytics: 9 llamadas, todas desde `GameManager.InitAnalytics` (`<Start>d__88`), neutralizables;
+    Purchasing no se usa.
+* Plan: shim propio/gestionado de `EOSManager`/`EOSSingleton` y `EOSProjectManager`, desactivar `InitAnalytics`,
+  y no incluir `EOSSDK` ni `steam_api` en el APK.
+* La copia de Epic Games Store (Windows) es una fuente válida igual que la de Steam (D2, D9).
 * `EOSBootstrapper.exe` es la entrada que declara Epic en el manifiesto y ejecuta `AnotherCrabsTreasure.exe`;
   no es DRM de terceros, pero **[verificar]** si hace alguna comprobación de propiedad. El port no lo usa.
-* La copia de Epic Games Store (Windows) es una fuente válida igual que la de Steam (D2, D9).
-* Logros/logros locales y guardado local pueden añadirse más adelante.
+* Logros locales y guardado local pueden añadirse más adelante.
 
-## D8: Guardado en `persistentDataPath` (propuesta, 2027-01-01)
+## D8: Guardado en `persistentDataPath` (actualizada tras análisis estático, 2027-01-01)
 
 * Los saves de PC están en `%USERPROFILE%\AppData\LocalLow\Aggro Crab\AnotherCrabsTreasure` (archivos `.crab`).
+* **Verificado:** 6 ranuras `Save1`…`Save6/SaveFile_{slot}.CRAB` (JSON con `Newtonsoft.Json`/`JsonUtility`,
+  backups `.bak`, control de versión); ajustes en `UserSettings.userSettings` y mapeos en
+  `ControlMapping.userSettings`; `SaveData` hace el guardado real (`SaveLoad.SaveGame` son no-ops vacíos).
+* La ruta real es `Application.persistentDataPath + "/" + GetProductUserId()`; sin login EOS queda
+  `{persistentDataPath}/` y los archivos en `.../files//SaveN/...` (doble barra). El port normalizará la
+  ruta o fijará un ProductUserId gestionado estable mediante el shim de EOS, y mantendrá las 6 ranuras y
+  los `.bak`.
 * El port redirigirá la carpeta de guardado a `Application.persistentDataPath` e incluirá importación/exportación
-  de saves de PC en el lanzador, una vez se confirme compatibilidad de formato.
+  de saves de PC en el lanzador, una vez se confirme compatibilidad real de los `.crab` de PC con el port.
 
 ## D9: Entrega: conversión en el dispositivo como norte, pipeline PC para desarrollo (2027-01-01)
 
@@ -98,15 +141,23 @@ Si se reutiliza código GPL de Ori BF Port, se hará con atribución y mantenien
 * Durante el desarrollo se permite un pipeline en PC (Unity Editor + scripts) como oráculo y para iterar más
   rápido, igual que en Ori BF Port.
 
-## D10: Shaders: inventariar antes de decidir (actualizada tras inspección, 2027-01-01)
+## D10: Shaders: traducir DXBC o sustituir; no hay ShaderLab (actualizada tras análisis estático, 2027-01-01)
 
-* La copia de Epic no contiene DLLs de URP ni HDRP; todo apunta a **Built-in Render Pipeline** con
-  PostProcessing v2, SC Post Effects y Amplify Impostors. **Pendiente** confirmar el pipeline y la API gráfica
-  exacta de Windows (previsiblemente D3D11) e inventariar shaders y variantes.
-* Opciones a evaluar tras el inventario:
-  1. Recompilar desde ShaderLab si los assets conservan el código fuente (lo ideal).
-  2. Traducir bytecode DXBC a GLSL ES/SPIR-V (reutilizando el enfoque del lifter de Ori BF Port, GPL).
-  3. Sustituir shaders problemáticos por equivalentes propios.
+* **Verificado:** Built-in Render Pipeline (sin DLLs de URP/HDRP), API de PC **solo D3D11** (`m_GraphicsAPIs = [2]`).
+* Inventario completo (85 archivos, incluido `globalgamemanagers.assets`): **261 objetos Shader** (260 nombres
+  únicos), **45.872 subprogramas**, todos plataforma `4` (D3D11) y bytecode **`DXBC`**; **0 con fuente
+  ShaderLab** (`m_Script` vacío, `m_ShaderIsBaked = True`); 0 fallos.
+* 79 shaders están en `globalgamemanagers.assets` (siempre incluidos), entre ellos los `AggroCrab/*`.
+  Familias: AggroCrab 59 (16.345 variantes, 114,9 MB), otros/juego 80 (12.299), Standard/built-in 7 (4.608),
+  PostProcessing v2 24 (3.715), Terrain 18, partículas/VFX 20, Amplify Impostors 6, AdvancedTerrainGrass 5,
+  Custom 9, ASE 3, Legacy 6, ProBuilder 8, SC Post Effects 10, Tree Creator 4, SWS 1.
+* Opciones (la 1 queda descartada al no haber fuente):
+  1. ~~Recompilar desde ShaderLab~~.
+  2. Traducir bytecode DXBC a GLSL ES/SPIR-V (reutilizando el enfoque del lifter de Ori BF Port, GPL) o
+     traducir en tiempo de conversión.
+  3. Sustituir shaders por equivalentes propios: primero los built-in/Standard/PostProcessing/Terrain/partículas
+     (familias conocidas), después los 59 `AggroCrab/*` propios que concentran el 36 % de las variantes.
 * Los shaders de post-procesado (PostProcessing v2, SC Post Effects) y Amplify Impostors se tratarán como parte
-  del inventario; los assets están en archivos serializados clásicos (`levelN`, `sharedassets*.assets`,
-  `resources.assets`), sin bundles.
+  del inventario; los assets están en archivos serializados clásicos, sin bundles.
+* **Pendiente (Fase 1):** spike de traducción/sustitución con un shader `AggroCrab/*` y uno `Standard`
+  renderizando en el móvil.

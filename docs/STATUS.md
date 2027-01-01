@@ -12,34 +12,39 @@ Solo se publica código propio.
 
 | Parte | Estado |
 | --- | --- |
-| Investigación del juego | **Hecha** con la copia de PC de **Epic Games Store** (build `2.0.000.4.7`): Unity **2020.3.49f1**, backend **Mono**, 166 DLLs gestionadas, FMOD, Rewired, Steamworks + EOS + Unity Services. Ver `knowledge/the-game.md`. |
+| Investigación del juego | **Hecha** con la copia de PC de **Epic Games Store** (build `2.0.000.4.7`): Unity **2020.3.49f1**, backend **Mono**, D3D11, Linear, Input Manager clásico, 166 DLLs gestionadas, FMOD Studio 2.2.26, Rewired, Steamworks/EOS/Unity Services. Ver `knowledge/the-game.md`. |
+| Análisis estático (móvil) | **Hecho**: inventario de shaders (261 objetos, 45.872 subprogramas, 100 % DXBC D3D11, 0 ShaderLab), banco FMOD (FSB5 Vorbis), EOS/Steam/Analytics, Rewired, guardado `.CRAB`/ajustes y texturas (2.892, mapas 8K). Detalle en `knowledge/analisis-estatico.md`. |
 | Copia del juego disponible | **PC / Epic Games Store descargada en el móvil** con Legendary (mismo flujo OAuth + manifiestos + chunks que GameNative; guía en `guides/descargar-copia-pc.md`) e inspeccionada. 530 archivos, 8.023 chunks, ~3,2 GiB de descarga y **8.426.356.588 B (~7,9 GB)** instalados. También hay dos NSP de Switch solo como metadatos (`knowledge/switch-nsp.md`). |
 | Versión exacta de Unity | **2020.3.49f1** confirmada en `globalgamemanagers` y `UnityPlayer.dll`. Serie 2020.3.x soportada por HybridCLR. |
 | Plataforma de los archivos | La copia de **Epic (PC Windows)** es la entrada válida (Unity Mono). La de Switch es IL2CPP + NVN/Horizon y no sirve como entrada directa. |
 | Convertidor | No empezado. Confirmado que los assets son archivos serializados clásicos (83 `levelN`, 83 `sharedassets`, 142 `.resS`, 0 bundles). |
 | App / lanzador | No empezado. |
-| Shaders | No empezado. Sin DLLs de URP/HDRP: todo apunta a **Built-in RP** + PostProcessing v2 + SC Post Effects + Amplify Impostors. Inventario pendiente. |
-| Audio | No empezado. FMOD es el mayor riesgo. Confirmado: un par de bancos `Master Bank.bank` (327,5 MiB) + `Master Bank.strings.bank`, sin bancos por plataforma. |
-| Input / táctil | No empezado. Rewired es el punto de inyección probable; la copia PC solo trae backends Windows. |
+| Shaders | Inventariados; sin estrategia decidida aún. **Built-in RP**, 260 shaders únicos (59 `AggroCrab/*`), 45.872 subprogramas, todos **DXBC D3D11** y **0 con ShaderLab**: hará falta traducir o sustituir (D10). |
+| Audio | Codec identificado, reproductor no empezado. **FMOD Studio 2.2.26**; `Master Bank.bank` (327,5 MiB) = FEV 141 con un único **FSB5 Vorbis** (2.920 muestras); `FMODUnity.dll` solo enlaza `fmodstudio` (583 P/Invoke); 451 emisores y 36 listeners en escenas. |
+| Input / táctil | No empezado. Rewired: 2.474 llamadas; `Rewired_Core` solo tiene P/Invoke SDL2 y clases `Platform_Fallback`/Android, pero **no hay librería nativa Android** en la copia PC; `activeInputHandler=0`. |
+| Guardado y servicios | Analizados, sin implementar. 6 ranuras `Save1..6/SaveFile_N.CRAB` JSON + `.bak`; ruta real `persistentDataPath + "/" + GetProductUserId()` (null offline → doble barra); `UserSettings.userSettings` y `ControlMapping.userSettings`; EOS se crea en runtime en `Pretitle` (level0) y falla su init nativa en Android; Steamworks es stub; Analytics tiene 9 llamadas neutralizables. |
 | Build reproducible | No empezado. |
 
 ## Próximos pasos (en orden)
 
-**Fase 0 completada** con el informe de `tools/inspect_game.py` y `knowledge/the-game.md`. Ahora, Fase 1
-(spikes de viabilidad):
+**Fase 0 completada** con el informe de `tools/inspect_game.py`, `knowledge/the-game.md` y el análisis
+estático del móvil (`knowledge/analisis-estatico.md`). Ahora, Fase 1 (spikes de viabilidad) en PC/dispositivo:
 
 1. **Toolchain Android con Unity 2020.3.49f1**: confirmar que hay módulo Android/IL2CPP arm64 y HybridCLR
    funcional; comprobar targetSdk/Android moderno y páginas de 16 KB. Plan B si bloquea: evaluar host
    2022.3 LTS y conversión de assets (D3).
-2. **Spike de assets**: cargar un `Texture2D`/`Mesh`/prefab convertido en Unity 2020.3.49f1 en Android;
-   revisar formatos de textura originales y estrategia de recompresión (ASTC/ETC2).
-3. **Spike de código**: cargar `Assembly-CSharp.dll` parcheado con Mono.Cecil mediante HybridCLR y arrancar
-   una escena mínima.
-4. **Inventario de shaders** (D10): confirmar Built-in RP, API gráfica de Windows y si los assets guardan
-   ShaderLab o solo bytecode; contar shaders/variantes y los de post-procesado/impostores.
-5. **FMOD** (D5): identificar códec del banco, decidir shim/decodificación/runtime del jugador.
-6. **Rewired** (D6): confirmar si `Rewired_Core.dll` permite backend Android o hay que interceptarlo.
-7. **Primer arranque real** en el móvil y neutralización de Steamworks/EOS/Unity Services/Purchasing.
+2. **Spike de código y arranque**: cargar `Assembly-CSharp.dll` parcheado con Mono.Cecil mediante HybridCLR;
+   validar `Pretitle` (level0) con el shim de EOS (que `EOSManager.Awake` no aborte el arranque y que la ruta
+   de guardado quede estable) y neutralizar Analytics.
+3. **Spike de shaders** (D10): probar traducción DXBC→GLSL ES/SPIR-V o sustitución con un `AggroCrab/*` y un
+   `Standard` en el móvil.
+4. **Spike de Rewired** (D6): comprobar si `Platform_Fallback`/`UnityEngine.Input` funciona en Android sin la
+   librería nativa o si hace falta shim de `ReInput`/`Player` y overlay táctil.
+5. **Spike de audio** (D5): decodificar FSB5/Vorbis del banco y reproducir con `AudioSource`; medir esfuerzo
+   del shim de eventos; opción de runtime FMOD Studio Android 2.2.26 aportado por el jugador.
+6. **Spike de assets**: cargar `Texture2D`/`Mesh`/prefab convertidos en Unity 2020.3.49f1 en Android; validar
+   recompresión DXT1/DXT5/BC7 → ASTC/ETC2 y política para mapas 8192².
+7. **Primer arranque real** en el móvil.
 
 ## Riesgos principales
 
@@ -52,21 +57,32 @@ Solo se publica código propio.
 - **FMOD Studio**: el juego depende de `fmodstudio.dll`/`resonanceaudio.dll` de Windows, que no existen en
   Android y no se pueden publicar. Hay que puentear la capa FMOD o decodificar los bancos (D5).
 - **Rewired**: plugin de input con librerías nativas por plataforma; hay que puentearlo o sustituirlo (D6).
-- **Shaders**: Built-in RP con post-procesado (PostProcessing v2, SC Post Effects) y Amplify Impostors;
-  falta ver si se pueden recompilar desde ShaderLab o hay que traducir bytecode D3D11.
+- **Shaders (crítico)**: 260 shaders únicos, todos DXBC D3D11 y sin ShaderLab; 59 son `AggroCrab/*`
+  (114,9 MB de bytecode). Obliga a traducir o sustituir; la mayor inversión técnica.
+- **Rewired (crítico)**: sin librería nativa Android en la copia PC; 2.474 llamadas y 5 componentes en
+  escenas; hay que validar `Platform_Fallback` o shim/overlay táctil.
+- **EOS/ruta de guardado (alto)**: `EOSManager.Awake` enlaza con `EOSSDK-Win64-Shipping` (falla en Android);
+  `get_persistentDataPath()` depende de `GetProductUserId()` y `ProductUserId.ToString()` es nativo. El shim
+  debe evitar la init nativa y fijar una ruta/ID estable sin romper `Pretitle`.
+- **FMOD Studio (alto)**: banco único FEV 141 con FSB5 Vorbis de 332 MB; `FMODUnity` solo enlaza con
+  `fmodstudio` 2.2.26 (Windows). Decidir decodificador propio, runtime Android aportado por el jugador o
+  silencio inicial.
+- **Memoria/texturas (alto)**: 3 mapas 8192², uno 6144², dos ~5K y 16 texturas 4096²; 2.892 texturas en total.
 - **Rendimiento 3D**: requisitos de PC (GTX 970) muy por encima de un móvil de gama media; el objetivo realista
   es gama alta (Snapdragon 8 Gen 2 / equivalente) y 30–60 fps adaptativos.
 - **Tamaño/memoria**: ~7,9 GB instalados en PC; la copia en el móvil más la conversión necesitan espacio y RAM.
-- **Guardado**: `.crab` en `%USERPROFILE%\AppData\LocalLow\Aggro Crab\AnotherCrabsTreasure`; compatibilidad
-  con Android por confirmar.
 
 ## Preguntas abiertas
 
-- ¿API gráfica exacta usada en Windows (previsiblemente D3D11) y shaders en ShaderLab o solo bytecode?
-- ¿Códec interno de `Master Bank.bank` (FSB5/Vorbis/FADPCM) y si se puede decodificar sin FMOD?
-- ¿Rewired incluye backend Android o hay que interceptar `Rewired_Core`?
+- ~~¿API gráfica exacta usada en Windows y shaders en ShaderLab o solo bytecode?~~ **Resuelto:** solo D3D11,
+  todo DXBC, 0 ShaderLab.
+- ~~¿Códec interno de `Master Bank.bank`?~~ **Resuelto:** FEV 141 con un FSB5 Vorbis (2.920 muestras).
+  Queda si se puede decodificar sin FMOD con calidad y coste aceptables.
+- ¿`Rewired_Core.dll` arranca en Android con `Platform_Fallback` sin librería nativa, o hay que shimear
+  `ReInput`/`Player`?
+- ¿La excepción de `EOSManager.Awake` por ausencia de `EOSSDK-Win64-Shipping` aborta `Pretitle` en Android?
 - ¿`EOSBootstrapper.exe` hace alguna comprobación de propiedad o es solo un lanzador?
-- ¿Los saves `.crab` son compatibles entre PC y el port?
+- ¿Los saves `.crab` de PC son compatibles con el port (formato JSON confirmado)?
 - ¿Unity 2020.3.49f1 + HybridCLR genera un APK válido para Android actual?
 
 ## Cómo ayudar

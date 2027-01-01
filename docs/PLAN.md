@@ -10,8 +10,11 @@ Cada fase tiene un criterio de salida claro. El orden puede ajustarse según lo 
 - [x] Confirmar versión exacta de Unity (**2020.3.49f1**) y estructura de carpetas; API gráfica exacta pendiente de shaders.
 - [x] Inventariar `Managed/` (166 DLLs), `StreamingAssets/` (2 bancos FMOD + 8 JSON), `Plugins/x86_64` (11 entradas) y archivos de assets (83 niveles, 83 sharedassets, 142 `.resS`, 0 bundles).
 - [x] Documentar en `docs/knowledge/the-game.md` y revisar D3–D10.
+- [x] Análisis estático en el móvil: inventario de shaders, audio FMOD, EOS/Steam/Analytics, Rewired,
+      guardado/ajustes, componentes de escena y texturas (`docs/knowledge/analisis-estatico.md`).
 
-**Salida:** ficha técnica completa (copia Epic `2.0.000.4.7`, 7,9 GB) y decisiones D3–D10 revisadas con datos reales.
+**Salida:** ficha técnica completa (copia Epic `2.0.000.4.7`, 7,9 GB), inventario estático de riesgos y
+decisiones D3–D10 revisadas con datos reales.
 
 **Si solo hay copia de Switch:** pausar la hoja de ruta y decidir si se replantea como investigación
 (extracción local de RomFS, versión de Unity, viabilidad de assets) antes de continuar.
@@ -19,10 +22,14 @@ Cada fase tiene un criterio de salida claro. El orden puede ajustarse según lo 
 ## Fase 1 — Spikes de viabilidad
 
 - [ ] Validar toolchain Android arm64/IL2CPP de **Unity 2020.3.49f1** con HybridCLR (o decidir cambio de host, D3).
-- [ ] Texture2D + Mesh + prefab de ACT convertidos y cargados en Unity 2020.3.49f1 en Android.
-- [ ] `Assembly-CSharp.dll` parcheado (Mono.Cecil) cargado con HybridCLR en el móvil.
+- [ ] `Assembly-CSharp.dll` parcheado (Mono.Cecil) cargado con HybridCLR en el móvil; `Pretitle` (level0)
+      con shim de EOS (init sin DLL nativa, ruta de guardado estable) y Analytics desactivado.
+- [ ] Spike de shaders (D10): traducir o sustituir un `AggroCrab/*` y un `Standard` y renderizar en el móvil.
+- [ ] Spike de Rewired (D6): `Platform_Fallback` en Android o shim de `ReInput`/`Player` + overlay táctil.
+- [ ] Prueba de audio (D5): reproducir un sonido FSB5/Vorbis decodificado de `Master Bank.bank` con AudioSource.
+- [ ] Texture2D + Mesh + prefab de ACT convertidos y cargados en Unity 2020.3.49f1 en Android; validar
+      recompresión de texturas y política para mapas 8192².
 - [ ] Una escena del juego cargada y un shader del juego renderizando en el móvil.
-- [ ] Prueba de audio: reproducir un sonido decodificado de `Master Bank.bank` con AudioSource de Unity.
 
 **Salida:** informe con capturas y tiempos; arquitectura confirmada o corregida.
 
