@@ -5,8 +5,9 @@
 descifrar y sin extraer contenido).
 
 > **Importante:** esta es la versión de **Nintendo Switch**, no la copia de PC (Steam/Epic). No es la entrada
-> prevista para la ruta de port planificada (ver `../DECISIONS.md` D3–D6). Las claves (`Keys/`) y los NSP
-> **nunca** deben subirse al repositorio ni compartirse.
+> prevista para la ruta de port planificada (ver `../DECISIONS.md` D3–D6). La copia de PC de Epic ya está
+> descargada e inspeccionada en [`the-game.md`](the-game.md). Las claves (`Keys/`) y los NSP **nunca** deben
+> subirse al repositorio ni compartirse.
 
 ## Archivos encontrados
 
@@ -47,12 +48,14 @@ Cabeceras NCA (leídas localmente con las claves del usuario, sin extraer datos)
   local), pero **no aporta el código C# gestionado** necesario para HybridCLR; habría que hacer ingeniería
   inversa del binario IL2CPP ARM64 y sustituir las capas de plataforma. Es una ruta mucho más costosa.
 
-## Decisión pendiente
+## Estado de la decisión
 
-1. **Recomendado:** usar la copia de **PC** (Steam o Epic Games Store) de *Another Crab's Treasure* y ejecutar
-   `tools/inspect_game.py` sobre ella.
-2. Si solo se dispone de la copia de Switch: replantear el proyecto como investigación (extracción local del
-   RomFS, versión de Unity, viabilidad de reutilizar assets) antes de prometer un port jugable.
+1. **Hecho:** se usa la copia de **PC** de **Epic Games Store** de *Another Crab's Treasure* (build
+   `2.0.000.4.7`, Unity 2020.3.49f1 Mono); ver [`the-game.md`](the-game.md) y
+   [`../guides/descargar-copia-pc.md`](../guides/descargar-copia-pc.md).
+2. Si algún día solo se dispusiera de la copia de Switch, habría que replantear el proyecto como
+   investigación (extracción local del RomFS, versión de Unity, viabilidad de reutilizar assets) antes de
+   prometer un port jugable. No es la ruta actual.
 
 ## Seguridad y legal
 
