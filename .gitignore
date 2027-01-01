@@ -1,0 +1,34 @@
+# Builds y artefactos
+bin/
+obj/
+build/
+dist/
+*.apk
+*.aab
+*.so
+*.dll
+*.exe
+*.pdb
+*.log
+
+# Salidas de herramientas
+informe.json
+informe-*.json
+reports/
+
+# Editores / IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.swp
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# SO
+.DS_Store
+Thumbs.db
