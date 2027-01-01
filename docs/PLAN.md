@@ -25,8 +25,12 @@ decisiones D3–D10 revisadas con datos reales.
   Personal + HybridCLR v8.15.0), APK `host/Builds/ACTHostSpike.apk` compilado y **validado en SM-A366E
   (Android 17/API 37, Adreno 710, GLES3, Linear)**: hot update cargado con HybridCLR y ~120 fps. Queda probar
   páginas de 16 KB en otro dispositivo.
-- [ ] `Assembly-CSharp.dll` parcheado (Mono.Cecil) cargado con HybridCLR en el móvil; `Pretitle` (level0)
-      con shim de EOS (init sin DLL nativa, ruta de guardado estable) y Analytics desactivado.
+- [x] Carga básica de `Assembly-CSharp.dll` real con HybridCLR en Android: 58 DLLs de runtime cargadas y tipos
+      `Pretitle`, `GameManager`, `EOSProjectManager` resueltos. Requirió preservar módulos/sistema en `link.xml`,
+      metadatos AOT (incluido `netstandard`) y parchear `Rewired.Utils.ExternalTools` (interfaz `IExternalTools`)
+      para evitar fallo de VTableSetUp de HybridCLR.
+- [ ] Ejecutar `Pretitle` (level0) con shim de EOS (init sin DLL nativa, ruta de guardado estable), Rewired/FMOD
+      y Analytics desactivado; convertir la escena a AssetBundle y cargarla.
 - [x] Spike básico de shaders (D10): shader sustituto propio `AggroCrab/PropShaderSimple` sobre malla/textura del
   juego renderizado en el móvil. **Pendiente:** cobertura de familias/estrategia de sustitución o traducción masiva.
 - [ ] Spike de Rewired (D6): `Platform_Fallback` en Android o shim de `ReInput`/`Player` + overlay táctil.

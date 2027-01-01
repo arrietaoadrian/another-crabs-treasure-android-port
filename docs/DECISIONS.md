@@ -34,6 +34,13 @@ Si se reutiliza código GPL de Ori BF Port, se hará con atribución y mantenien
 - No aplica tal cual: lifter DXBC/GLSL y shims de partículas de Unity 5.3 (ACT es Unity 2020.3, 3D, Built-in RP,
   FMOD 2.2.26, Rewired). Estrategia de shaders de Ori: escribir un shader móvil propio con keywords y mapear
   materiales en vez de traducir cada variante.
+- **Hallazgos Fase 1 en ACT:** Unity 2020.3 necesita `link.xml` preservando todos los módulos `UnityEngine.*`,
+  `mscorlib`, `System`, `System.Core`, `System.Xml` y `netstandard` como ensamblado adicional; sin ello IL2CPP
+  recorta tipos que el código del juego usa (`DepthTextureMode`, `LODGroup`, `Cloth`, `Action\`4`, `XmlWriter`,
+  `HostTopology`...). `LoadMetadataForAOTAssembly` rechaza `netstandard` (`AOT_ASSEMBLY_NOT_FIND`), pero cargarlo
+  como ensamblado normal funciona. `Rewired.Utils.ExternalTools` (en `Assembly-CSharp`) provoca
+  `VTableSetUp fail` al implementar `IExternalTools`; un parche de spike quitando esa interfaz permite cargar el
+  assembly y resolver tipos; habrá que resolverlo de forma limpia en el convertidor (shim/method bridge o parche).
 
 ## D3: Motor anfitrión Unity 2020.3.49f1 + arm64 + IL2CPP + HybridCLR (actualizada tras inspección, 2027-01-01)
 

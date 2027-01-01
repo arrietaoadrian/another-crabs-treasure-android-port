@@ -5,6 +5,7 @@ using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using HybridCLR.Editor;
 using HybridCLR.Editor.Commands;
 using HybridCLR.Editor.Installer;
 using HybridCLR.Editor.Settings;
@@ -13,6 +14,16 @@ public static class PortSpikeTools
 {
     private const string HostAsm = "ACT.Host.Spike";
     private const string SpikeScene = "Assets/Scenes/Spike.unity";
+
+    private static string GetManagedDir()
+    {
+        string managedDir = Environment.GetEnvironmentVariable("ACT_GAME_MANAGED");
+        if (string.IsNullOrEmpty(managedDir) || !Directory.Exists(managedDir))
+        {
+            managedDir = @"C:\dev\games\Another Crab's Treasure PC\AnotherCrabsTreasure_Data\Managed";
+        }
+        return managedDir;
+    }
 
     public static void InstallHybridCLR()
     {
@@ -34,8 +45,10 @@ public static class PortSpikeTools
         PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "org.actport.spike");
         PlayerSettings.colorSpace = ColorSpace.Linear;
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
-        PlayerSettings.SetApiCompatibilityLevel(BuildTargetGroup.Android, ApiCompatibilityLevel.NET_4_6);
+        PlayerSettings.SetApiCompatibilityLevel(BuildTargetGroup.Android, ApiCompatibilityLevel.NET_Standard_2_0);
         PlayerSettings.SetManagedStrippingLevel(BuildTargetGroup.Android, ManagedStrippingLevel.Disabled);
+        PlayerSettings.stripEngineCode = false;
+        PlayerSettings.SetAdditionalIl2CppArgs("--compiler-flags=-O3");
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
         PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel30;
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
@@ -52,6 +65,8 @@ public static class PortSpikeTools
         var hc = HybridCLRSettings.Instance;
         hc.enable = true;
         hc.hotUpdateAssemblies = new[] { "HotUpdate" };
+        hc.hotUpdateAssemblyDefinitions = new UnityEditorInternal.AssemblyDefinitionAsset[0];
+        hc.externalHotUpdateAssembliyDirs = new string[0];
         HybridCLRSettings.Save();
 
         EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
@@ -77,9 +92,8 @@ public static class PortSpikeTools
         light.type = LightType.Directional;
         lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
 
-        var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        cube.GetComponent<Renderer>().material.color = new Color(0.95f, 0.5f, 0.2f, 1f);
-        cube.AddComponent<SpikeBehaviour>();
+        var spike = new GameObject("Spike");
+        spike.AddComponent<SpikeBehaviour>();
 
         EditorSceneManager.SaveScene(scene, SpikeScene);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(SpikeScene, true) };
@@ -101,13 +115,48 @@ public static class PortSpikeTools
         }
         Directory.CreateDirectory("Assets/StreamingAssets");
         File.Copy(hotDll, "Assets/StreamingAssets/HotUpdate.dll.bytes", true);
+
+        // AOT metadata for HybridCLR (same approach as Ori BF Port): stripped AOT assemblies as supplementary metadata.
+        string stripDir = "HybridCLRData/AssembliesPostIl2CppStrip/Android";
+        string aotDir = "Assets/StreamingAssets/aot";
+        if (Directory.Exists(aotDir))
+        {
+            Directory.Delete(aotDir, true);
+        }
+        Directory.CreateDirectory(aotDir);
+        var aotNames = new System.Collections.Generic.List<string>();
+        if (Directory.Exists(stripDir))
+        {
+            foreach (string file in Directory.GetFiles(stripDir, "*.dll"))
+            {
+                string n = Path.GetFileNameWithoutExtension(file);
+                if (n == "mscorlib" || n == "System" || n.StartsWith("System.") || n.StartsWith("UnityEngine") || n == "Unity.TextMeshPro" || n == "Unity.Timeline")
+                {
+                    File.Copy(file, Path.Combine(aotDir, n + ".dll.bytes"), true);
+                    aotNames.Add(n);
+                }
+            }
+        }
+        string netstandardRef = Path.Combine(EditorApplication.applicationContentsPath, "NetStandard", "ref", "2.0.0", "netstandard.dll");
+        if (File.Exists(netstandardRef))
+        {
+            File.Copy(netstandardRef, Path.Combine(aotDir, "netstandard.dll.bytes"), true);
+            aotNames.Add("netstandard");
+            Debug.Log("PortSpikeTools: AOT metadata including netstandard ref");
+        }
+        File.WriteAllLines(Path.Combine(aotDir, "manifest.txt"), aotNames);
+        Debug.Log("PortSpikeTools: AOT metadata files=" + aotNames.Count);
         AssetDatabase.Refresh();
 
         Directory.CreateDirectory("Builds");
+        const string apkPath = "Builds/ACTHostSpike.apk";
+        if (File.Exists(apkPath)) File.Delete(apkPath);
+        if (Directory.Exists(apkPath)) Directory.Delete(apkPath, true);
+        EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
         var options = new BuildPlayerOptions
         {
             scenes = new[] { SpikeScene },
-            locationPathName = "Builds/ACTHostSpike.apk",
+            locationPathName = apkPath,
             target = BuildTarget.Android,
             options = BuildOptions.None,
         };
@@ -124,10 +173,10 @@ public static class PortSpikeTools
         ConfigureProject();
 
         const string dir = "Assets/GameSpike";
-        const string texPath = dir + "/costume.png";
-        const string modelPath = dir + "/sword.obj";
-        const string matPath = dir + "/SwordMat.mat";
-        const string prefabPath = dir + "/SwordSpike.prefab";
+        const string texPath = dir + "/kril.png";
+        const string modelPath = dir + "/kril.obj";
+        const string matPath = dir + "/KrilMat.mat";
+        const string prefabPath = dir + "/KrilSpike.prefab";
         const string audioPath = "Assets/AudioSpike/sample.ogg";
 
         if (!File.Exists(texPath) || !File.Exists(modelPath) || !File.Exists(audioPath))
@@ -149,7 +198,7 @@ public static class PortSpikeTools
         var androidSettings = new TextureImporterPlatformSettings
         {
             name = "Android",
-            maxTextureSize = 512,
+            maxTextureSize = 1024,
             format = TextureImporterFormat.ASTC_6x6,
             textureCompression = TextureImporterCompression.Compressed,
             overridden = true,
@@ -166,13 +215,18 @@ public static class PortSpikeTools
             mi.SaveAndReimport();
         }
 
+        Shader substituteShader = Shader.Find("AggroCrab/PropShaderSimple");
+        if (substituteShader == null)
+        {
+            throw new Exception("Substitute shader AggroCrab/PropShaderSimple not found");
+        }
         var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
         if (mat == null)
         {
-            mat = new Material(Shader.Find("Standard"));
+            mat = new Material(substituteShader);
             AssetDatabase.CreateAsset(mat, matPath);
         }
-        mat.shader = Shader.Find("Standard");
+        mat.shader = substituteShader;
         mat.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
         mat.SetColor("_Color", Color.white);
         mat.SetFloat("_Glossiness", 0.15f);
@@ -185,10 +239,13 @@ public static class PortSpikeTools
             throw new Exception("OBJ model not imported: " + modelPath);
         }
         var go = UnityEngine.Object.Instantiate(model);
-        go.name = "SwordSpike";
+        go.name = "KrilSpike";
         foreach (var renderer in go.GetComponentsInChildren<Renderer>())
         {
-            renderer.sharedMaterial = mat;
+            int subCount = Mathf.Max(1, renderer.sharedMaterials.Length);
+            var mats = new Material[subCount];
+            for (int i = 0; i < subCount; i++) mats[i] = mat;
+            renderer.sharedMaterials = mats;
         }
         PrefabUtility.SaveAsPrefabAsset(go, prefabPath);
         UnityEngine.Object.DestroyImmediate(go);
