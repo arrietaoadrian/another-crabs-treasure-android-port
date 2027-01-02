@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Text;
 using UnityEngine;
 using UnityEngine.Networking;
+using UnityEngine.SceneManagement;
 using HybridCLR;
 
 public class SpikeBehaviour : MonoBehaviour
@@ -214,7 +215,26 @@ public class SpikeBehaviour : MonoBehaviour
             try { gm = asm.GetType("GameManager"); } catch (Exception ex) { typeError += " GameManager:" + ex.GetType().Name + ":" + ex.Message; }
             try { eos = asm.GetType("EOSProjectManager"); } catch (Exception ex) { typeError += " EOSProjectManager:" + ex.GetType().Name + ":" + ex.Message; }
             string pretitleAdd = "";
-            if (pretitle != null)
+            string bundlePath = Path.Combine(Application.persistentDataPath, "pretitlebundle");
+            if (File.Exists(bundlePath))
+            {
+                try
+                {
+                    AssetBundle sceneBundle = AssetBundle.LoadFromFile(bundlePath);
+                    string[] scenePaths = sceneBundle != null ? sceneBundle.GetAllScenePaths() : new string[0];
+                    pretitleAdd += " BundleScene=" + (scenePaths.Length > 0 ? scenePaths[0] : "none");
+                    Debug.Log("GameAsm loading scene bundle: " + pretitleAdd);
+                    if (scenePaths.Length > 0)
+                    {
+                        SceneManager.LoadScene(scenePaths[0], LoadSceneMode.Single);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    pretitleAdd += " BundleSceneErr=" + ex.GetType().Name + ":" + ex.Message;
+                }
+            }
+            if (pretitle != null && !File.Exists(bundlePath))
             {
                 try
                 {
@@ -227,7 +247,7 @@ public class SpikeBehaviour : MonoBehaviour
                     pretitleAdd = " PretitleAddErr=" + ex.GetType().Name + ":" + ex.Message;
                 }
             }
-            try
+            if (!File.Exists(bundlePath)) try
             {
                 Type rewiredInput = asm.GetType("Rewired.InputManager");
                 if (rewiredInput != null)
